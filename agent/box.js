@@ -24,7 +24,7 @@ async function folder(store, o) {
 }
 async function upload(name, type, bytes, parent, o) {
   const f = new FormData(); f.append("attributes", JSON.stringify({ name, parent: { id: parent } })); f.append("file", new Blob([bytes], { type }), name);
-  try { await call("box", "/api/2.0/files/content", { method: "POST", body: f }, o); } catch (e) { if (!taken(e)) throw e; }
+  try { await call("box", "/upload/files/content", { method: "POST", body: f }, o); } catch (e) { if (!taken(e)) throw e; }
 }
 /** Sends every finished midnight that is not in Box yet. Returns the numbers it sent. */
 export async function archive(store, o = {}) {
