@@ -4,4 +4,6 @@ import { stock } from "../agent/show.js";
 import { store } from "../agent/store.js";
 
 const at = store(process.env.MARV_STATE ?? fileURLToPath(new URL("../state", import.meta.url)));
-console.log(`${await stock({ keep: at.path("count"), log: console.log })} of 38 midnights have a spare`);
+const { have, of } = await stock({ keep: at.path("count"), log: console.log });
+console.log(`${have} of ${of} spare recordings are on the disk`);
+if (have < of) process.exitCode = 1;

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { NIGHT } from "./night.js";
 import { wear } from "./wear.js";
 import { spare, write } from "./script.js";
-import { record, say } from "./voice.js";
+import { clean, record, say } from "./voice.js";
 import { bell, lay, seconds } from "./sound.js";
 import { said } from "../web/js/words.js";
 
@@ -15,8 +15,9 @@ const COUNT = ["Ten.", "Nine.", "Eight.", "Seven.", "Six.", "Five.", "Four.", "T
 const voiced = ({ before, after, spare }, v, { keep, ...o }) => { const k = { ...o, keep }, own = spare ? k : o; return Promise.all([say(before, v, own), say(after, v, own), ...COUNT.map((c) => say(c, v, k))]); };
 /** Records the numbers and the spare lines of the whole night ahead of time, so that a silent voice service cannot stop the clock. */
 export async function stock({ keep, log = () => {}, ...o }) {
-  let lost = 0; for (const m of NIGHT) { const w = wear(m.at); await voiced({ ...spare({ m, w }), spare: true }, w.voice, { ...o, keep }).catch((e) => { lost++; log(`${m.city}: ${e.message.slice(0, 120)}`); }); }
-  return NIGHT.length - lost;
+  const texts = [...COUNT, ...NIGHT.flatMap((m) => { const s = spare({ m, w: wear(m.at) }); return [s.before, s.after]; })]; let have = 0;
+  for (let i = 0; i < texts.length; i += 4) await Promise.all(texts.slice(i, i + 4).map((t) => clean(t, { ...o, keep }).then(() => have++, (e) => log(`${t.slice(0, 40)}: ${e.message.slice(0, 120)}`))));
+  return { have, of: texts.length };
 }
 
 /**

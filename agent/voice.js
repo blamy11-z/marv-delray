@@ -30,12 +30,16 @@ async function heard(speak, t) {
   if (top < 600) throw new Error(`silence instead of "${t.slice(0, 40)}"`); return wav;
 }
 const louder = (t) => (/^\w+\.$/.test(t) ? t.replace(".", "!") : t);
-/** Says a line in the voice of that hour. `keep`: a folder where the clean recording is kept for the next time. */
-export async function say(text, voice, { speak = deepgram, keep } = {}) {
+/** The line in his rested voice. `keep`: a folder where this clean recording is kept for the next time. */
+export async function clean(text, { speak = deepgram, keep } = {}) {
   const t = spoken(text), file = keep && join(keep, createHash("sha1").update(`${VOICE}|${t}`).digest("hex").slice(0, 16) + ".wav");
   let wav = file ? await readFile(file).catch(() => null) : null;
   if (!wav) { wav = await insist((again) => heard(speak, again ? louder(t) : t)); if (file) { await mkdir(keep, { recursive: true }); await writeFile(file, wav); } }
-  return level(trim(fromPcm(await ffmpeg(["-i", "pipe:0", "-af", filters(voice), "-ac", "1", "-ar", String(RATE), "-f", "s16le", "pipe:1"], wav))));
+  return wav;
+}
+/** Says a line in the voice of that hour. */
+export async function say(text, voice, o = {}) {
+  return level(trim(fromPcm(await ffmpeg(["-i", "pipe:0", "-af", filters(voice), "-ac", "1", "-ar", String(RATE), "-f", "s16le", "pipe:1"], await clean(text, o)))));
 }
 export const mp3 = (x) => ffmpeg(["-f", "s16le", "-ar", String(RATE), "-ac", "1", "-i", "pipe:0", "-b:a", "56k", "-f", "mp3", "pipe:1"], toPcm(x));
 /** A finished recording: the file and what the page needs to show it. */
