@@ -15,9 +15,14 @@ const COUNT = ["Ten.", "Nine.", "Eight.", "Seven.", "Six.", "Five.", "Four.", "T
 const voiced = ({ before, after, spare }, v, { keep, ...o }) => { const k = { ...o, keep }, own = spare ? k : o; return Promise.all([say(before, v, own), say(after, v, own), ...COUNT.map((c) => say(c, v, k))]); };
 /** Records the numbers and the spare lines of the whole night ahead of time, so that a silent voice service cannot stop the clock. */
 export async function stock({ keep, log = () => {}, ...o }) {
-  const texts = [...COUNT, ...NIGHT.flatMap((m) => { const s = spare({ m, w: wear(m.at) }); return [s.before, s.after].flatMap(breaths); })]; let have = 0;
+  const texts = [...COUNT, ...NIGHT.flatMap((m) => { const s = spare({ m, w: wear(m.at) }); return [s.before, s.after].flatMap((t) => breaths(t, m.city)); })]; let have = 0;
   for (let i = 0; i < texts.length; i += 4) await Promise.all(texts.slice(i, i + 4).map((t) => clean(t, { ...o, keep }).then(() => have++, (e) => log(`${t.slice(0, 40)}: ${e.message.slice(0, 120)}`))));
   return { have, of: texts.length };
+}
+
+/** The answer, or an error when it does not come in time. What was asked goes on by itself. */
+export function within(answer, ms) {
+  let t; return Promise.race([answer, new Promise((_, no) => { t = setTimeout(() => no(new Error(`no answer in ${Math.round(ms / 1000)} s`)), ms); })]).finally(() => clearTimeout(t));
 }
 
 /**
@@ -26,8 +31,8 @@ export async function stock({ keep, log = () => {}, ...o }) {
  */
 export async function prepare(n, { guests = [], diary = [], earlier = [], keep, ...o } = {}) {
   const m = NIGHT[n - 1], place = PLACES.find((p) => p.n === n), w = wear(m.at);
-  const t0 = Date.now(), { patience = 0, pause = 8000 } = o; let script = await write({ m, place, w, guests, diary, earlier }, o), sounds = null;
-  while (!sounds) try { sounds = await voiced(script, w.voice, { ...o, keep }); } catch (e) {
+  const t0 = Date.now(), { patience = 0, pause = 8000, least = 15_000 } = o; let script = await write({ m, place, w, guests, diary, earlier }, o), sounds = null;
+  while (!sounds) try { sounds = await within(voiced(script, w.voice, { ...o, keep, name: m.city }), script.spare ? 30_000 : Math.max(least, patience - (Date.now() - t0))); } catch (e) {
     if (Date.now() - t0 + pause < patience) { await new Promise((r) => setTimeout(r, pause)); continue; }
     if (script.spare) throw e;
     script = { ...spare({ m, w }), spare: true, log: [...script.log, { after: Math.round((Date.now() - t0) / 100) / 10, bad: [`the voice did not answer: ${String(e.message).slice(0, 120)}`] }] };
@@ -37,8 +42,8 @@ export async function prepare(n, { guests = [], diary = [], earlier = [], keep, 
 }
 /** The last part, made about a minute before midnight, when everybody who is coming has come. */
 export async function finish({ m, w, script, sound }, { guests = [], voices, ...o } = {}) {
-  // a message he could not record in time stays off the show and is made up for later; it never holds up the countdown
-  const wish = guests.filter((g) => !g.quiet).slice(0, ON_AIR), got = await Promise.all(wish.map(async (g) => voices?.get(g.id) ?? say(said(g), w.voice, o).catch(() => null)));
+  // `voices` are the messages that were recorded in time. The others stay off the show and never hold up the countdown.
+  const wish = guests.filter((g) => !g.quiet).slice(0, ON_AIR), got = await Promise.all(wish.map(async (g) => (voices ? voices.get(g.id) : say(said(g), w.voice, { ...o, name: g.who }).catch(() => null))));
   const live = wish.filter((_, i) => got[i]), lines = got.filter(Boolean), more = guests.length - live.length;
   const pieces = [{ at: -11.2 - seconds(sound.before), sound: sound.before, text: script.before, kind: "before" }];
   sound.count.forEach((x, i) => pieces.push({ at: i - 10, sound: x, text: String(10 - i), kind: "count" }));

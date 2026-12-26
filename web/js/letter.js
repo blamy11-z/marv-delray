@@ -1,4 +1,5 @@
 // The page behind the link: it counts down to one person's midnight, and then it plays.
+import { full } from "./words.js";
 import { stand } from "./suit.js";
 import { GUESTS } from "./stage.js";
 import { SEQUINS, START, END } from "./midnights.js";
@@ -34,7 +35,7 @@ function gone(title, lead) {
   $("[data-actions]").replaceChildren(el("a", { className: "btn btn-main", href: "/", textContent: "Go to Marv" })); lose(0);
 }
 function ready() {
-  $("[data-clock]").hidden = true; text("[data-state]", `${g.late ? `${g.city}, already in 2027` : `Midnight in ${g.city}`}${g.example ? ". An example" : ""}`); text("[data-title]", g.from ? `${g.who}, this is from ${g.from}.` : `${g.who}, this one is yours.`);
+  $("[data-clock]").hidden = true; text("[data-state]", `${g.late ? `${g.city}, already in 2027` : `Midnight in ${g.city}`}${g.example ? ". An example" : ""}`); text("[data-title]", g.from ? `${g.who}, this is from ${full(g.from)}` : `${g.who}, this one is yours.`);
   text("[data-text]", g.text); text("[data-lead]"); $("[data-player]").hidden = false; lose(g.left ?? 0);
   text("[data-fine]", `Recorded with ${(g.left ?? 0).toLocaleString("en-US")} of 3,800 sequins left. The link keeps working.`);
   const time = $("[data-player] .mono"), mmss = (t) => `0:${String(Math.max(0, Math.round(t))).padStart(2, "0")}`; let draw = () => {}, was = 0; time.textContent = mmss(g.seconds);
@@ -55,7 +56,7 @@ async function load() {
   document.title = `${g.from ? `From ${g.from}` : `For ${g.who}`} · Marv Delray`;
   if (!j.kept.some((p) => p.guest.who)) j.sew(176, 700, { who: g.who });
   if (g.text) return ready();
-  text("[data-state]", `${g.example ? "An example, for" : "For"} ${g.who} in ${g.city}`); text("[data-title]", g.from ? `${g.from} in ${g.fromCity} left something for you with Marv.` : `Marv has your name, ${g.who}.`);
-  text("[data-lead]", `He says it when 2027 gets to ${g.city}. On your clock that is ${localTime(g.at)}.`); text("[data-fine]", g.onAir ? "Keep this page. It plays right here." : "It’s off the show. Only this page plays it."); lose(nowLeft()); actions(); waiting();
+  text("[data-state]", `${g.example ? "An example, for" : "For"} ${g.who} in ${g.city}`); text("[data-title]", g.from ? `${g.from} in ${g.fromCity} left something for you with Marv.` : `Marv has your name, ${full(g.who)}`);
+  text("[data-lead]", `He says it when 2027 gets to ${full(g.city)} On your clock that is ${localTime(g.at)}.`); text("[data-fine]", g.onAir ? "Keep this page. It plays right here." : "It’s off the show. Only this page plays it."); lose(nowLeft()); actions(); waiting();
 }
 load(); setInterval(() => { if (g && !g.text && !document.hidden) lose(nowLeft()); }, 30_000);

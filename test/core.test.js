@@ -7,7 +7,7 @@ import { inRow } from "../agent/sound.js";
 import { STAGES, filters, wear } from "../agent/wear.js";
 import { numbers } from "../agent/numbers.js";
 import { PLACES } from "../agent/show.js";
-import { spoken } from "../web/js/words.js";
+import { said, spoken, taken } from "../web/js/words.js";
 import { check, checkMessage, repeated, worn } from "../agent/check.js";
 
 test("there are exactly 38 different midnights, 26 hours from first to last", () => {
@@ -105,8 +105,17 @@ test("a heart cannot glue two harmless halves into a word he would not read", ()
 });
 
 test("a name at the start of a line is asked for on its own, so that it cannot be swallowed", async () => {
-  assert.deepEqual(breaths("Dana. Sam has been in 2027 for fifteen hours. It’s fine."), ["Dana.", "Sam has been in 2027 for fifteen hours. It’s fine."]);
-  assert.deepEqual(breaths("St. John's. The sun gets here first."), ["St. John's.", "The sun gets here first."]);
-  assert.deepEqual(breaths("Happy New Year, Chicago. Mind the cuff."), ["Happy New Year, Chicago. Mind the cuff."]); assert.deepEqual(breaths("Ten."), ["Ten."]);
+  assert.deepEqual(breaths("Dana. Sam has been in 2027 for fifteen hours. It’s fine.", "Dana"), ["Dana.", "Sam has been in 2027 for fifteen hours. It’s fine."]);
+  assert.deepEqual(breaths("St. John’s. The sun gets here first.", "St. John's"), ["St. John’s.", "The sun gets here first."]);
+  assert.deepEqual(breaths("Rio de Janeiro. Two million people.", "Rio de Janeiro"), ["Rio de Janeiro.", "Two million people."]);
+  assert.deepEqual(breaths("Sam J. Leah is still in 2026.", "Sam J."), ["Sam J.", "Leah is still in 2026."]);
+  assert.deepEqual(breaths("Hello. This is the jacket."), ["Hello.", "This is the jacket."]);
+  for (const [t, n] of [["Happy New Year, Chicago. Mind the cuff.", "Chicago"], ["Ten.", ""], ["St. John's, good evening. I kept a button.", "St. John's"], ["Mr. John Paul Lee sends his regards.", ""], ["J. R. R. sat here.", ""], ["Danapoint. Yes.".slice(0, 10), "Dana"]]) assert.deepEqual(breaths(t, n), [t]);
   const x = inRow([new Float32Array(100).fill(0.5), new Float32Array(50).fill(0.2)], 0.01); assert.equal(x.length, 100 + 240 + 50); assert.equal(x[120], 0); assert.ok(Math.abs(x[340] - 0.2) < 1e-6);
+});
+
+test("a name that ends in a full stop gets no second one, and a message of hearts is a heart", () => {
+  const g = { who: "Sam Jr.", city: "Chicago", zone: "America/Chicago", from: "Lee J.", fromCity: "Tokyo", fromZone: "Asia/Tokyo", word: "<3 <3" };
+  for (const t of [said(g), taken(g), said({ ...g, word: "" }), taken({ ...g, from: "" })]) assert.doesNotMatch(t, /\.\./, t);
+  assert.match(said(g), /^Sam Jr\. Lee J\. has been/); assert.match(spoken(said(g)), /says: a heart$/); assert.match(spoken(said({ ...g, word: "<3" })), /a heart$/); assert.match(spoken(said({ ...g, word: "miss you <3" })), /miss you\.$/);
 });

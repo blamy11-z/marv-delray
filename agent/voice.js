@@ -10,7 +10,7 @@ import { RATE, fromPcm, inRow, level, peaks, seconds, toPcm, trim } from "./soun
 
 export const VOICE = process.env.MARV_VOICE ?? "aura-2-arcas-en";
 export async function deepgram(text, { model = VOICE, ...o } = {}) {
-  const r = await call("deepgram", `/v1/speak?model=${model}&encoding=linear16&sample_rate=${RATE}&container=wav`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }, o);
+  const r = await call("deepgram", `/v1/speak?model=${model}&encoding=linear16&sample_rate=${RATE}&container=wav`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) }, { ms: 20_000, ...o });
   return Buffer.from(await r.arrayBuffer());
 }
 export function ffmpeg(args, input) {
@@ -37,14 +37,20 @@ export async function clean(text, { speak = deepgram, keep } = {}) {
   if (!wav) { wav = await insist((again) => heard(speak, again ? louder(t) : t)); if (file) { await mkdir(keep, { recursive: true }); await writeFile(file, wav); } }
   return wav;
 }
-/** The short opening of a line, up to three words, and the rest of it. */
-export const breaths = (text) => /^(\S+(?: \S+){0,2}[.!]) (\S.*)$/s.exec(text.trim())?.slice(1) ?? [text];
+const SHORT = /^(\p{L}|st|mr|mrs|ms|mx|dr|jr|sr|prof|mt|ft|rev|no)\.$/iu;
+/** A line in two parts when it opens with nothing but the `name` it is for, or with one single word. "St." and "J." are not an opening. */
+export function breaths(text, name = "") {
+  const t = text.trim(), flat = (s) => s.replaceAll("’", "'"), n = name.trim(), word = /^\S+/.exec(t)?.[0] ?? "";
+  const called = n && flat(t).startsWith(flat(n)) ? n + /^[.!]*/.exec(t.slice(n.length))[0] : "";
+  const first = [called, SHORT.test(word) ? "" : word].find((x) => /[\p{L}\p{N}].*[.!]$/u.test(x) && t[x.length] === " ");
+  return first ? [t.slice(0, first.length), t.slice(first.length + 1)] : [t];
+}
 /**
- * Says a line in the voice of that hour. A line often starts with nothing but a name: "Dana. Sam has been in 2027…", and the voice
+ * Says a line in the voice of that hour. `name`: who or what city it is for. A line often starts with nothing but a name: "Dana. Sam has been in 2027…", and the voice
  * service now and then swallows exactly that word. So a short opening is asked for on its own and put in front with a rest.
  */
-export async function say(text, voice, o = {}) {
-  const worn = await Promise.all(breaths(text).map(async (t) => level(trim(fromPcm(await ffmpeg(["-i", "pipe:0", "-af", filters(voice), "-ac", "1", "-ar", String(RATE), "-f", "s16le", "pipe:1"], await clean(t, o)))))));
+export async function say(text, voice, { name, ...o } = {}) {
+  const worn = await Promise.all(breaths(text, name).map(async (t) => level(trim(fromPcm(await ffmpeg(["-i", "pipe:0", "-af", filters(voice), "-ac", "1", "-ar", String(RATE), "-f", "s16le", "pipe:1"], await clean(t, o)))))));
   return worn.length > 1 ? inRow(worn, 0.34 / voice.tempo) : worn[0];
 }
 export const mp3 = (x) => ffmpeg(["-f", "s16le", "-ar", String(RATE), "-ac", "1", "-i", "pipe:0", "-b:a", "56k", "-f", "mp3", "pipe:1"], toPcm(x));

@@ -1,4 +1,5 @@
 // The one form of the site: a sentence with gaps. The two cities open a list where any city can be typed.
+import { full } from "./words.js";
 import { midnightOf } from "./midnights.js";
 import { BIG, find, home, load } from "./cities.js";
 
@@ -146,10 +147,11 @@ export function form(onSay, start = {}) {
   function receipt() {
     const g = got, url = `${location.origin}/m/${g.id}`, alone = !g.from;
     f.hidden = true; $(".receipt").hidden = false;
-    $(".receipt h2").textContent = alone ? `You’re on the list, ${g.who}.` : `He has it, ${g.from}.`;
+    $(".receipt h2").textContent = alone ? `You’re on the list, ${full(g.who)}` : `He has it, ${full(g.from)}`;
     $("[data-when]").replaceChildren(...(g.late ? [`Midnight has already been through ${g.city}, so he is saying it now. Give him about ten seconds.`] : [`${alone ? "You hear" : `${g.who} hears`} it when 2027 gets to ${g.city}: `, el("span", { className: "when", textContent: `${yoursWithDay(g.zone)}.` })]));
     $(".copy-row input").value = url; $("[data-open]").href = url; $("[data-copy]").textContent = "Copy link";
     $("[data-send]").textContent = g.late ? `The recording stays at this link${alone ? "." : `, so ${g.who} can play it any time.`}` : alone ? "Keep this link. It counts down to that midnight, and then it plays." : `Send ${g.who} this link now. It counts down to that midnight, and then it plays.`;
+    $("[data-watch]").textContent = g.late ? "Hear it" : "Watch him sew it on"; $("[data-open]").hidden = g.late;
     $(".receipt h2").focus();
   }
   $("[data-copy]").addEventListener("click", async (e) => {

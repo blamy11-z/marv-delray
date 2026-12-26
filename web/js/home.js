@@ -8,7 +8,7 @@ const $ = (q, o = document) => o.querySelector(q), nf = (n) => n.toLocaleString(
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const show = stage($(".first"));
-form((g) => show.deliver(g));
+form((g) => (g.late ? void (location.href = `/m/${g.id}`) : show.deliver(g))); // after its midnight there is nothing to hold on to: he says it
 
 // the line under the buttons tells the truth about tonight
 const span = (ms) => { const m = Math.max(1, Math.round(ms / 60_000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), s = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`; return d ? `${s(d, "day")} and ${s(h, "hour")}` : h ? `${s(h, "hour")} and ${s(m % 60, "minute")}` : s(m, "minute"); };

@@ -22,7 +22,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 const out = process.argv[3] ?? "web", n = +(process.argv[2] ?? 31), m = NIGHT[n - 1], w = wear(m.at);
 const g = { id: "dana", who: "Dana", city: "Chicago", zone: "America/Chicago", from: "Sam", fromCity: "Tokyo", fromZone: "Asia/Tokyo", word: "Sorry about the lamp. Call me when you’re up." };
 const diary = ["A sequin tried to slice my noodles. It lacked the proper form.", "A shoulder pad left during the bells. We did not speak."];
-const t0 = Date.now(), p = await prepare(n, { guests: [g], diary, keep: "state/count" }), ready = (Date.now() - t0) / 1000, voices = new Map([[g.id, await say(said(g), w.voice)]]);
+const t0 = Date.now(), p = await prepare(n, { guests: [g], diary, keep: "state/count" }), ready = (Date.now() - t0) / 1000, voices = new Map([[g.id, await say(said(g), w.voice, { name: g.who })]]);
 const f = await finish(p, { guests: [g], voices }), r = await record(voices.get(g.id));
 for (const d of ["sound", "data"]) mkdirSync(`${out}/${d}`, { recursive: true }); writeFileSync(`${out}/sound/midnight.mp3`, f.mp3); writeFileSync(`${out}/sound/dana.mp3`, r.mp3);
 writeFileSync(`${out}/data/midnight.json`, JSON.stringify({ made: new Date().toISOString().slice(0, 10), ...f.show, log: f.show.log.map((l) => ({ ...l, wrong: l.before && l.bad.length ? culprit(l.before, l.bad[0]) : null })), ready: Math.round(ready), voice: w.voice, facts: PLACES.find((x) => x.n === n).facts.length, idea: PLACES.find((x) => x.n === n).idea, sound: "/sound/midnight.mp3", message: { ...g, text: said(g), seconds: r.seconds, peaks: r.peaks, sound: "/sound/dana.mp3" } }));
