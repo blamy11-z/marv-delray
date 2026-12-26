@@ -6,6 +6,7 @@
   {"who": "nightowl", "city": "Paris", "zone": "Europe/Paris", "from": "Jo", "fromCity": "Nashville", "fromZone": "America/Chicago", "word": "You said we’d both be asleep by ten. Look at us."},
   {"who": "Biscuit", "city": "London", "zone": "Europe/London", "from": "Moth", "fromCity": "Austin", "fromZone": "America/Chicago", "word": "You owe me a rematch. Bring the good controller."},
   {"who": "Grandpa Lou", "city": "Boston", "zone": "America/New_York", "from": "Ellie", "fromCity": "Seattle", "fromZone": "America/Los_Angeles", "word": "I kept your radio. It only gets the one station."},
+  {"who": "Dana", "city": "Chicago", "zone": "America/Chicago", "from": "Sam", "fromCity": "Tokyo", "fromZone": "Asia/Tokyo", "word": "Sorry about the lamp. Call me when you’re up."},
   {"who": "Maya", "city": "Chicago", "zone": "America/Chicago", "from": "Theo", "fromCity": "Seattle", "fromZone": "America/Los_Angeles", "word": "The plant is alive. I talk to it, like you said."},
   {"who": "June", "city": "Denver", "zone": "America/Denver", "from": "", "fromCity": "", "fromZone": "", "word": ""},
   {"who": "pixel", "city": "Los Angeles", "zone": "America/Los_Angeles", "from": "", "fromCity": "", "fromZone": "", "word": ""},

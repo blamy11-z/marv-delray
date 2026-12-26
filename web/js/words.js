@@ -15,7 +15,7 @@ export const between = (g) => midnightOf(g.zone).h - midnightOf(g.fromZone ?? g.
 /** With a full stop, unless it ends in one already: "Dana." and "Sam J.", never "Sam J..". */
 export const full = (t) => t.trim().replace(/([^.!?…])$/, "$1.");
 /** The words as they were typed, with a full stop if there was none. Hearts alone stay hearts. */
-const quote = (w) => (/^(?:<3+\s*)+$/.test(w.trim()) ? `“${w.trim()}”` : `“${full(w)}”`);
+const quote = (w) => (/^(?:<3+\s*)+[.!?…]*$/.test(w.trim()) ? `“${w.trim()}”` : `“${full(w)}”`);
 const ago = (ms) => {
   const h = Math.floor(ms / 3_600_000), d = Math.floor(h / 24);
   return d > 26 ? "a while" : d > 1 ? `${N[d]} days` : d === 1 ? "a whole day" : h > 0 ? hours(h) : "a few minutes";
@@ -45,4 +45,4 @@ export const unheart = (t) => t.replace(/<3+(?!\d)/g, " ");
  * The words as the voice gets them. Typographic quotes and hearts are for the eye: each leaves a gap behind and never glues two
  * halves together. The check reads the same output, so nothing can be spoken that it has not seen.
  */
-export const spoken = (t) => unheart(t.replace(/“(?:<3+\s*)+”/g, "a heart")).replace(/[“”]/g, " ").replace(/’/g, "'").replace(/…/g, "...").replace(/\s+/g, " ").replace(/ (?=[.,!?])/g, "").trim();
+export const spoken = (t) => unheart(t.replace(/“(?:<3+\s*)+[.!?…]*”/g, "a heart")).replace(/[“”]/g, " ").replace(/’/g, "'").replace(/…/g, "...").replace(/\s+/g, " ").replace(/ (?=[.,!?])/g, "").trim();

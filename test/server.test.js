@@ -26,7 +26,7 @@ async function backstage(t, at, { judge = async () => ({ air: true }), voice = s
   const base = `http://127.0.0.1:${s.address().port}`, call = async (p, o) => { const r = await fetch(base + p, o); return { code: r.status, body: await r.json().catch(() => null), type: r.headers.get("content-type") }; };
   return { base, dir, clock, store, host, call, send: (g, ip = "203.0.113.9") => call("/api/messages", { method: "POST", headers: { "Content-Type": "application/json", ...(ip ? { "Fly-Client-IP": ip } : {}) }, body: JSON.stringify(g) }) };
 }
-const until = async (f) => { for (let i = 0; i < 100; i++) { if (f()) return; await new Promise((r) => setTimeout(r, 50)); } throw new Error("it never happened"); };
+const until = async (f) => { for (let i = 0; i < 300; i++) { if (f()) return; await new Promise((r) => setTimeout(r, 50)); } throw new Error("it never happened"); };
 const CHICAGO = NIGHT[30];
 
 test("the words stay secret until that midnight, and then the link plays them", async (t) => {
@@ -127,12 +127,12 @@ test("a household is one address, or half of a long one, and never an address fr
   assert.equal(household("2001:db8:12:34::7"), "2001:db8:12:34"); assert.equal(household("2001:0db8:0012:0034:aaaa:bbbb:cccc:dddd"), "2001:db8:12:34"); assert.equal(household("2001:db8::7"), "2001:db8:0:0");
 });
 test("a message we wrote ourselves says so everywhere, and nobody else can claim or lose the mark", async (t) => {
-  const b = await backstage(t, CHICAGO.at - 3_600_000); assert.deepEqual(examples(b.store), { added: 12, removed: 0 }); assert.equal(examples(b.store).added, 0, "twice is once");
-  const real = (await b.send({ ...DANA, example: true })).body, maya = b.store.at(31).find((g) => g.who === "Maya"); assert.equal(b.store.get(real.id).example, undefined); await until(() => b.store.get(real.id).air);
+  const b = await backstage(t, CHICAGO.at - 3_600_000); assert.deepEqual(examples(b.store), { added: 13, removed: 0 }); assert.equal(examples(b.store).added, 0, "twice is once");
+  const real = (await b.send({ ...DANA, from: "Kay", example: true })).body, maya = b.store.at(31).find((g) => g.who === "Maya"); assert.equal(b.store.get(real.id).example, undefined); await until(() => b.store.get(real.id).air);
   assert.equal((await b.call(`/api/messages/${maya.id}`)).body.example, true); assert.equal((await b.call(`/api/messages/${real.id}`)).body.example, false);
   b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 60_000; await b.host.goOnAir(CHICAGO); b.clock.t = CHICAGO.at + 1;
-  const parts = (await b.call("/api/shows/31")).body.parts.filter((p) => p.kind === "message"); assert.deepEqual(parts.map((p) => [/^Maya/.test(p.text), p.example]), [[true, true], [false, false]]);
-  assert.deepEqual((await b.call("/api/shows")).body[0].people.map((g) => [g.who, g.example]), [["Maya", true], ["Dana", false]]); assert.equal(examples(b.store, { remove: true }).removed, 12); assert.equal(b.store.count(), 1);
+  const parts = (await b.call("/api/shows/31")).body.parts.filter((p) => p.kind === "message"); assert.deepEqual(parts.map((p) => [p.text.split(".")[0], p.example]), [["Dana", true], ["Maya", true], ["Dana", false]]);
+  assert.deepEqual((await b.call("/api/shows")).body[0].people.map((g) => [g.who, g.example]), [["Dana", true], ["Maya", true], ["Dana", false]]); assert.equal(examples(b.store, { remove: true }).removed, 13); assert.equal(b.store.count(), 1);
 });
 test("whoever leaves in the middle of a recording takes the open file with him", async (t) => {
   const b = await backstage(t, CHICAGO.at - 60_000), open = new Set(), was = fs.createReadStream;
@@ -176,4 +176,12 @@ test("a recording that is on the disk already goes on the show after a restart",
   let asked = 0; const b = await backstage(t, CHICAGO.at - 4 * 60_000, { voice: async () => (asked++, wav()), line: PLAIN }), g = (await b.send(DANA)).body; await until(() => b.store.get(g.id).air !== undefined);
   await b.host.recordMessage(b.store.get(g.id)); const again = makeHost({ store: b.store, clock: b.clock, speak: async () => wav(), judge: async () => ({ air: true }), ask: async () => ({ before: PLAIN, after: "Happy New Year, Chicago. That was it.", diary: "Quiet." }), log() {} });
   await again.getReady(CHICAGO); b.clock.t = CHICAGO.at - 60_000; await again.goOnAir(CHICAGO); const s = b.store.show(31); assert.equal(s.parts.filter((p) => p.kind === "message").length, 1); assert.equal(s.more, 0);
+});
+
+test("a message is recorded once, however many times it is asked for", async (t) => {
+  const said = {}, voice = async (x) => { if (/^Sam (has|is) /.test(x)) { const k = /note (\w+)/.exec(x)[1]; said[k] = (said[k] ?? 0) + 1; await new Promise((r) => setTimeout(r, 2600)); } return wav(); };
+  const b = await backstage(t, CHICAGO.at - 4 * 60_000, { voice, line: PLAIN }), names = ["ash", "birch", "cedar", "elm", "fir", "hazel", "larch", "maple", "oak", "pine"];
+  for (const k of names) assert.ok(b.host.accept({ ...DANA, word: `note ${k}`, quiet: false }), k); await until(() => b.store.at(31).every((g) => g.air !== undefined)); await b.host.getReady(CHICAGO);
+  b.clock.t = CHICAGO.at - 48_000; await b.host.goOnAir(CHICAGO); assert.ok(b.store.show(31).parts.filter((p) => p.kind === "message").length < 10); // the wait ended before all ten were in
+  await until(() => b.store.at(31).every((g) => b.store.has(`said/${g.id}.mp3`))); await new Promise((r) => setTimeout(r, 300)); assert.deepEqual(names.map((k) => said[k]), names.map(() => 1));
 });

@@ -117,7 +117,7 @@ test("a name at the start of a line is asked for on its own, so that it cannot b
 test("a name that ends in a full stop gets no second one, and a message of hearts is a heart", () => {
   const g = { who: "Sam Jr.", city: "Chicago", zone: "America/Chicago", from: "Lee J.", fromCity: "Tokyo", fromZone: "Asia/Tokyo", word: "<3 <3" };
   for (const t of [said(g), taken(g), said({ ...g, word: "" }), taken({ ...g, from: "" })]) assert.doesNotMatch(t, /\.\./, t);
-  assert.match(said(g), /^Sam Jr\. Lee J\. has been/); assert.match(spoken(said(g)), /says: a heart$/); assert.match(spoken(said({ ...g, word: "<3" })), /a heart$/); assert.match(spoken(said({ ...g, word: "miss you <3" })), /miss you\.$/);
+  assert.match(said(g), /^Sam Jr\. Lee J\. has been/); assert.match(spoken(said(g)), /says: a heart$/); for (const w of ["<3", "<3.", "<3 <3!"]) assert.match(spoken(said({ ...g, word: w })), /a heart$/, w); assert.match(spoken(said({ ...g, word: "miss you <3" })), /miss you\.$/);
 });
 
 test("a diary line that repeats itself does not cost him the lines he says", async () => {

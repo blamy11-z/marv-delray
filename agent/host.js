@@ -18,13 +18,14 @@ const VERDICT = { type: "OBJECT", properties: { air: { type: "BOOLEAN" } }, requ
 
 export function host({ store, clock, ask, judge = gemini, speak, log = console.log }) {
   // `keep`: clean recordings of the ten numbers and of the spare lines, never of what people wrote
-  const o = speak ? { speak } : {}, keep = store.path("count"), busy = new Set(), judging = new Set(), talking = new Set(), ready = new Map(), voices = new Map();
+  const o = speak ? { speak } : {}, keep = store.path("count"), busy = new Set(), judging = new Set(), talking = new Map(), ready = new Map(), voices = new Map();
   let thinking = false, catching = false, judged = 0;
   const left = (m) => clock.real(m.at) - clock.real(clock.now()); // real milliseconds to that midnight
 
-  /** One message in his voice at that hour, kept for good. */
-  async function recordMessage(g) {
-    talking.add(g.id); try { return await record1(g); } finally { talking.delete(g.id); }
+  /** One message in his voice at that hour, kept for good. Asked twice at the same time, he still says it once. */
+  function recordMessage(g) {
+    if (!talking.has(g.id)) talking.set(g.id, record1(g).finally(() => talking.delete(g.id)));
+    return talking.get(g.id);
   }
   async function record1(g) {
     const now = clock.now(), m = NIGHT[g.n - 1], w = wear(Math.min(END, Math.max(m.at, g.late ? now : 0)));
@@ -84,15 +85,16 @@ export function host({ store, clock, ask, judge = gemini, speak, log = console.l
   async function goOnAir(m) {
     const p = ready.get(m.n), k = `air${m.n}`;
     if (!p || busy.has(k)) return;
-    busy.add(k);
+    busy.add(k); let waiting = true;
     try {
       // the ten that may be said live come first, and only as long as the clock allows
-      await within(all(store.at(m.n).filter(aired).slice(0, ON_AIR), voiceOf), Math.max(4000, left(m) - TOGETHER)).catch((e) => log(`${m.city}: ${e.message}, the show goes on without some of the messages`));
+      await within(all(store.at(m.n).filter(aired).slice(0, ON_AIR), async (g) => { if (waiting) await voiceOf(g); }), Math.max(4000, left(m) - TOGETHER)).catch((e) => log(`${m.city}: ${e.message}, the show goes on without some of the messages`));
+      waiting = false;
       const guests = store.at(m.n), f = await finish(p, { guests: guests.map((g) => ({ ...g, quiet: !aired(g) })), voices, ...o });
       store.write(`shows/${m.n}.mp3`, f.mp3); store.write(`shows/${m.n}.json`, { ...f.show, took: p.took, made: Date.now() });
       await clean(m.n); // somebody may have taken a message back while the show was being put together
       ready.delete(m.n); guests.forEach((g) => voices.delete(g.id)); log(`${m.city}: on air, ${f.show.seconds} s, ${guests.length} messages`);
-      all(store.at(m.n).filter((g) => !talking.has(g.id) && !store.has(`said/${g.id}.mp3`)), (g) => (talking.has(g.id) ? Promise.resolve() : recordMessage(g))); // everybody else hears it by the link
+      all(store.at(m.n).filter((g) => !talking.has(g.id) && !store.has(`said/${g.id}.mp3`)), recordMessage); // everybody else hears it by the link
     } catch (e) { log(`${m.city}: NOT on air, ${e.message.slice(0, 200)}`); } finally { busy.delete(k); }
   }
   /** Called every second. Does whatever the clock asks for and never waits. */

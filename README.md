@@ -61,12 +61,12 @@ agent/voice.js     Deepgram and ffmpeg           agent/box.js      copies in Box
 web/js/midnights.js   the 38 moments, one list for the page and the agent
 web/js/suit.js        the jacket: 3,800 sequins, every one of them drawn and lit
 data/places.json      facts about the 38 places, each with its source and a quote, and one idea for each
-data/examples.json    twelve messages we wrote, marked as examples on the site
+data/examples.json    thirteen messages we wrote, marked as examples on the site
 ```
 
 ## Limits
 
-Twelve of the messages are examples that we wrote ourselves (`data/examples.json`). Wherever one of them shows up, it says "example". He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back at any time: its recording goes, and it is cut out of the show. Whoever heard it by then has heard it.
+Thirteen of the messages are examples that we wrote ourselves (`data/examples.json`). Wherever one of them shows up, it says "example". He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back at any time: its recording goes, and it is cut out of the show. Whoever heard it by then has heard it.
 
 ## Sources
 
