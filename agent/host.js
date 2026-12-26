@@ -61,9 +61,11 @@ export function host({ store, clock, ask, judge = gemini, speak, log = console.l
   }
   async function getReady(m) {
     if (thinking || ready.has(m.n) || store.has(`shows/${m.n}.json`)) return;
+    // how long he may wait for a silent model: until three minutes before midnight, shared with the cities that stand in line behind this one
+    const queue = NIGHT.filter((x) => left(x) > 0 && left(x) <= EARLY && !ready.has(x.n)).length, patience = (left(m) - 3 * MIN) / Math.max(1, queue);
     thinking = true; // one at a time, so that he remembers the last city when he writes the next one
     try {
-      const t = Date.now(), diary = store.diary().filter((d) => d.n < m.n).map((d) => d.text), p = await prepare(m.n, { guests: store.at(m.n).filter(aired), diary, keep, ...o, ...(ask ? { ask } : {}) });
+      const t = Date.now(), diary = store.diary().filter((d) => d.n < m.n).map((d) => d.text), p = await prepare(m.n, { guests: store.at(m.n).filter(aired), diary, keep, patience, ...o, ...(ask ? { ask } : {}) });
       p.took = Date.now() - t; ready.set(m.n, p); store.note(m.n, p.script.diary); log(`${m.city}: ready in ${Math.round(p.took / 1000)} s, ${p.script.spare ? "spare lines" : p.script.model}`);
     } catch (e) { log(`${m.city}: not ready, ${e.message.slice(0, 200)}`); } finally { thinking = false; }
   }

@@ -60,7 +60,7 @@ export async function gemini(prompt, { models = MODELS, system = CHARACTER, sche
 }
 export const rested = () => resting.clear();
 
-/** Said when the model is silent or wrong three times. Written by hand, true for every city. */
+/** Said when the model is wrong three times, or silent until it is too late. Written by hand, true for every city. */
 export function spare({ m, w }) {
   const by = {
     fresh: [`Good evening, ${m.city}. I have a full jacket, a fresh voice and absolutely no body. Nothing can go wrong tonight. Stay close, we do this together.`, `Happy New Year, ${m.city}. You were wonderful. I’m keeping that one.`],
@@ -72,17 +72,20 @@ export function spare({ m, w }) {
   return { before: by[0], after: by[1], diary: `${m.city} got the old speech. It still works.` };
 }
 
-/** Asks, checks, asks again with the reasons, and after three refusals uses the spare lines. */
-export async function write(show, { ask = gemini, tries = 3 } = {}) {
+/**
+ * Asks, checks, asks again with the reasons, and after three refusals uses the spare lines.
+ * A model that does not answer has not been refused: while there is `patience` left (milliseconds) he waits and asks again.
+ */
+export async function write(show, { ask = gemini, tries = 3, patience = 0, pause = 8000 } = {}) {
   const { m, place, w, guests, diary } = show, log = [], t0 = Date.now(), after = () => Math.round((Date.now() - t0) / 100) / 10;
   const ctx = { n: m.n, city: m.city, country: place?.country, left: w.left, hour: w.hour, facts: (place?.facts ?? []).map((f) => f.text ?? f), guests, diary: diary.slice(-4) };
-  let why = "";
-  for (let i = 0; i < tries; i++) {
-    let s; try { s = await ask(`${notes(show)}\n\n${ASK}${why}`); } catch (e) { log.push({ after: after(), bad: [`the model did not answer: ${String(e.message).slice(0, 120)}`] }); continue; }
+  let why = "", refused = 0;
+  for (let i = 0; refused < tries && (i < tries || Date.now() - t0 < patience); i++) {
+    let s; try { s = await ask(`${notes(show)}\n\n${ASK}${why}`); } catch (e) { log.push({ after: after(), bad: [`the model did not answer: ${String(e.message).slice(0, 120)}`] }); if (Date.now() - t0 + pause < patience) await new Promise((r) => setTimeout(r, pause)); continue; }
     const bad = [...check(s.before, { ...ctx, needCity: true, max: 62 }).map((b) => `before: ${b}`), ...check(s.after, { ...ctx, max: 34, needCity: true, needWish: true }).map((b) => `after: ${b}`), ...check(s.diary, { ...ctx, max: 22 }).map((b) => `diary: ${b}`)];
     for (const g of guests) if ([g.who, g.from].some((x) => x && s.diary?.includes(x))) bad.push("diary: it has a person's name");
     log.push({ after: after(), before: s.before, said: s.after, bad }); if (!bad.length) return { before: s.before.trim(), after: s.after.trim(), diary: s.diary.trim(), model: s.model, log, spare: false };
-    why = `\n\nYour last try was refused by the checker:\n${bad.map((b) => `- ${b}`).join("\n")}\nWrite a new one that fixes this.`;
+    refused++; why = `\n\nYour last try was refused by the checker:\n${bad.map((b) => `- ${b}`).join("\n")}\nWrite a new one that fixes this.`;
   }
   return { ...spare(show), log, spare: true };
 }

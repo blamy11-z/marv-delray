@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { NIGHT, START, END, HOURS, SEQUINS, EVERY, clock, fallen, last, midnightOf, mode, newYearIn, next } from "../agent/night.js";
+import { write } from "../agent/script.js";
 import { STAGES, filters, wear } from "../agent/wear.js";
 import { numbers } from "../agent/numbers.js";
 import { check, checkMessage } from "../agent/check.js";
@@ -42,4 +43,11 @@ test("messages are cleaned or refused", () => {
   assert.ok(checkMessage({ who: "José", ...NY }).message); assert.equal(checkMessage({ who: "José", ...NY, word: "hi" }).message.word, "");
   for (const g of [{ who: "" }, { who: "x".repeat(25) }, { who: "Bob<script>" }, { who: "Al", zone: "Mars/X" }, { who: "Al", ...SAM, fromZone: "" }, { who: "Al", ...SAM, word: "visit www.spam.com" }, { who: "Al", ...SAM, word: "call 555 123 4567" }, { who: "Al", ...SAM, word: "fuck it" }, { who: "Al", ...SAM, word: "a".repeat(121) }]) assert.ok(checkMessage({ ...NY, ...g }).error, JSON.stringify(g));
   assert.ok(checkMessage({ ...NY, who: "Al", ...SAM, word: "See you January 3 at 10" }).message);
+});
+test("a silent model is asked again while there is time, a wrong one three times", async () => {
+  const chicago = NIGHT[30], show = { m: chicago, place: null, w: wear(chicago.at), guests: [], diary: [] }, good = { before: "Chicago, hello. I left a sleeve in the hall.", after: "Happy New Year, Chicago.", diary: "Chicago kept my sleeve." };
+  let asked = 0; const late = async () => { if (++asked < 6) throw new Error("busy"); return good; };
+  const a = await write(show, { ask: late, patience: 2000, pause: 5 }); assert.equal(a.spare, false); assert.equal(asked, 6);
+  asked = 0; assert.equal((await write(show, { ask: late, pause: 5 })).spare, true); assert.equal(asked, 3, "without time he does not wait");
+  asked = 0; const wrong = async () => (asked++, { ...good, before: "Chicago, I counted 9,999 hats." }); assert.equal((await write(show, { ask: wrong, patience: 2000, pause: 5 })).spare, true); assert.equal(asked, 3);
 });
