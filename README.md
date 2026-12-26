@@ -24,7 +24,7 @@ What people wrote never reaches the model that writes his jokes. It is read out 
 ## Where the Sprite comes in
 
 - **One Sprite, no keys on it.** `agent/gateway.js` asks `sprite.internal` which connectors this Sprite may use and calls them through the gateway. Gemini writes, Deepgram speaks, Box keeps the copies.
-- **An automation** runs `agent/tick.js` at 5, 20, 35 and 50 minutes past the hour. Every midnight on Earth falls on a quarter hour, so that is always ten minutes before one. The command stays until the midnight is over and lets the Sprite go back to sleep.
+- **Two automations,** one for December 31 and one for January 1, run `agent/tick.js` at 5, 20, 35 and 50 minutes past the hour. Every midnight on Earth falls on a quarter hour, so that is always ten minutes before one. The command stays until the midnight is over and lets the Sprite go back to sleep.
 - **A service** runs `agent/server.js`: the site, the messages, the show. It is one process on plain Node, no packages.
 - **The disk** is his memory. Messages, diary and recordings are files, written beside and then renamed, so a restart in the middle of the night loses nothing.
 
@@ -46,10 +46,8 @@ MARV_START=2026-12-26T15:00:00Z MARV_SPEED=52 npm start   # the whole night in h
 On a Sprite, after adding the Deepgram, Gemini and Box connectors in the Fly.io dashboard:
 
 ```sh
-sprite-env service register http --port 8080 --protocol http --restart always -- node agent/server.js
+sh scripts/sprite.sh   # ffmpeg, the fonts, one service and the two automations
 ```
-
-and one automation: `5,20,35,50 * * * *` in UTC that runs `node agent/tick.js`.
 
 ## What is where
 
