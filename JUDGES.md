@@ -10,7 +10,7 @@
 - `agent/gateway.js`: every outside call goes through a Sprites connector. There is no key in the Sprite or in this repository.
 - `agent/tick.js`: the automation. Four minutes of the hour cover all 38 midnights, and a test proves it.
 - `agent/check.js`: why he cannot make things up. The front page shows a draft it refused in rehearsal.
-- `test/server.test.js`: words stay secret until their midnight, and a silent recording is never put on air.
+- `test/server.test.js`: words stay secret until their midnight, a message without a clear yes never goes on air, and a message that was taken back is cut out of the show.
 
 ## The tacky part
 

@@ -1,13 +1,13 @@
 // The whole backstage with a fake voice and a fake writer: messages, secrets, limits, and what happens at midnight.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, existsSync, readdirSync } from "node:fs";
+import { mkdtempSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { store as openStore } from "../agent/store.js";
 import { host as makeHost, LAST_CALL } from "../agent/host.js";
 import { serve } from "../agent/server.js";
-import { say } from "../agent/voice.js";
+import { ffmpeg, say } from "../agent/voice.js";
 import { NIGHT } from "../agent/night.js";
 
 const wav = (loud = 9000, s = 0.5) => { const n = Math.round(s * 24000), b = Buffer.alloc(44 + n * 2); b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(24000, 24); b.writeUInt32LE(48000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 12) * loud), 44 + i * 2); return b; };
@@ -25,7 +25,7 @@ const until = async (f) => { for (let i = 0; i < 100; i++) { if (f()) return; aw
 const CHICAGO = NIGHT[30];
 
 test("the words stay secret until that midnight, and then the link plays them", async (t) => {
-  const b = await backstage(t, CHICAGO.at - 3_600_000), sent = await b.send(DANA); assert.equal(sent.code, 201); assert.equal(sent.body.late, false);
+  const b = await backstage(t, CHICAGO.at - 3_600_000), sent = await b.send(DANA); await until(() => b.store.get(sent.body.id).air); assert.equal(sent.code, 201); assert.equal(sent.body.late, false);
   const early = (await b.call(`/api/messages/${sent.body.id}`)).body; assert.equal(early.who, "Dana"); for (const k of ["word", "text", "sound", "key"]) assert.equal(early[k], undefined, `${k} is out too early`);
   assert.equal((await b.call(`/said/${sent.body.id}.mp3`)).code, 404);
   b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - LAST_CALL + 1000; await b.host.goOnAir(CHICAGO);
@@ -43,7 +43,22 @@ test("only the sender can take a message back, and the recording goes with it", 
 });
 test("no verdict means it stays off the show", async (t) => {
   const b = await backstage(t, CHICAGO.at - 3_600_000, { judge: async () => { throw new Error("busy"); } }), { body } = await b.send(DANA);
-  await until(() => b.store.get(body.id).quiet); assert.equal((await b.call(`/api/messages/${body.id}`)).body.onAir, false);
+  b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 60_000; await b.host.goOnAir(CHICAGO); b.clock.t = CHICAGO.at + 1;
+  const show = (await b.call("/api/shows/31")).body; assert.equal(show.parts.some((p) => p.kind === "message"), false); assert.equal(show.more, 1);
+  assert.match((await b.call(`/api/messages/${body.id}`)).body.text, /Sam says/, "the link plays it all the same");
+});
+test("a no keeps it off the show, also when somebody wrote to himself", async (t) => {
+  const asked = [], b = await backstage(t, CHICAGO.at - 3_600_000, { judge: async (q) => { asked.push(q); return { air: false }; } });
+  const a = (await b.send(DANA)).body, me = (await b.send({ ...DANA, from: "", word: "" })).body; await until(() => b.store.get(a.id).air === false && b.store.get(me.id).air === false); assert.equal(asked.length, 2);
+  assert.equal((await b.call(`/api/messages/${a.id}`)).body.onAir, false);
+});
+test("a message that is taken back after its midnight is cut out of the show as well", async (t) => {
+  const b = await backstage(t, CHICAGO.at - 3_600_000), one = (await b.send(DANA)).body, two = (await b.send({ ...DANA, who: "Rosie", word: "Save me some pie." })).body; await until(() => b.store.get(one.id).air && b.store.get(two.id).air);
+  b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 60_000; await b.host.goOnAir(CHICAGO); b.clock.t = CHICAGO.at + 1;
+  const before = b.store.show(31), p = before.parts.find((x) => x.id === one.id); assert.ok(p); assert.equal((await b.call(`/api/messages/${one.id}`, { method: "DELETE", headers: { "X-Key": one.key } })).code, 200);
+  await until(() => !b.store.show(31).parts.some((x) => x.id === one.id)); const after = (await b.call("/api/shows/31")).body;
+  assert.doesNotMatch(JSON.stringify(after), /lamp|Dana/); assert.match(JSON.stringify(after), /Rosie/); assert.equal(after.peaks[Math.round((p.at + p.for / 2) * 20)], "#"); assert.equal(after.peaks.length, before.peaks.length);
+  const pcm = await ffmpeg(["-f", "mp3", "-ss", String(p.at + 0.1), "-t", String(p.for - 0.2), "-i", "pipe:0", "-f", "s16le", "-ac", "1", "pipe:1"], readFileSync(b.store.path("shows/31.mp3"))); let top = 0; for (let i = 0; i + 1 < pcm.length; i += 2) top = Math.max(top, Math.abs(pcm.readInt16LE(i))); assert.ok(top < 200, `still ${top} loud`);
 });
 test("bad and too many messages are turned away in his own words", async (t) => {
   const b = await backstage(t, CHICAGO.at - 3_600_000, { perHour: 3 });

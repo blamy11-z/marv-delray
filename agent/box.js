@@ -18,16 +18,17 @@ async function folder(store, o) {
 }
 async function upload(name, type, bytes, parent, o) {
   const f = new FormData(); f.append("attributes", JSON.stringify({ name, parent: { id: parent } })); f.append("file", new Blob([bytes], { type }), name);
-  try { await call("box", "/api/2.0/files/content", { method: "POST", body: f }, o); } catch (e) { if (!/ 409:/.test(e.message)) throw e; }
+  try { return (await (await call("box", "/api/2.0/files/content", { method: "POST", body: f }, o)).json()).entries?.[0]?.id; } catch (e) { if (!/ 409:/.test(e.message)) throw e; }
 }
 /** Sends everything that is finished and not in Box yet. Returns the numbers it sent. */
 export async function archive(store, o = {}) {
   const sent = [], done = new Set(store.read("box.json")?.done ?? []);
   for (const { n } of NIGHT) {
     if (done.has(n) || !store.has(`shows/${n}.json`)) continue;
-    const id = await folder(store, o), s = store.show(n);
-    await upload(`${title(n)}.mp3`, "audio/mpeg", readFileSync(store.path(`shows/${n}.mp3`)), id, o); await upload(`${title(n)}.txt`, "text/plain", Buffer.from(sheet(s)), id, o);
-    done.add(n); sent.push(n); store.write("box.json", { ...store.read("box.json"), done: [...done] });
+    const id = await folder(store, o), s = store.show(n), old = store.read("box.json").files?.[n] ?? [];
+    for (const x of old) await call("box", `/2.0/files/${x}`, { method: "DELETE" }, o).catch((e) => { if (!/ 404:/.test(e.message)) throw e; }); // a message was taken back, so the old copy goes first
+    const files = [await upload(`${title(n)}.mp3`, "audio/mpeg", readFileSync(store.path(`shows/${n}.mp3`)), id, o), await upload(`${title(n)}.txt`, "text/plain", Buffer.from(sheet(s)), id, o)].filter(Boolean);
+    done.add(n); sent.push(n); const b = store.read("box.json"); store.write("box.json", { ...b, done: [...done], files: { ...b.files, [n]: files } });
   }
   return sent;
 }

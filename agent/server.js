@@ -40,7 +40,7 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, noindex =
   /** What the link shows. The words stay a secret until that midnight. */
   function open(g) {
     const m = NIGHT[g.n - 1], heard = g.text && (g.late || clock.now() >= m.at);
-    return { id: g.id, who: g.who, city: g.city, zone: g.zone, from: g.from, fromCity: g.fromCity, fromZone: g.fromZone, n: g.n, at: m.at, late: !!g.late, now: clock.now(), speed: clock.speed, onAir: !g.quiet, failed: !!g.failed, ...(heard ? { text: g.text, word: g.word, seconds: g.seconds, peaks: g.peaks, left: g.left, sound: `/said/${g.id}.mp3` } : {}) };
+    return { id: g.id, who: g.who, city: g.city, zone: g.zone, from: g.from, fromCity: g.fromCity, fromZone: g.fromZone, n: g.n, at: m.at, late: !!g.late, now: clock.now(), speed: clock.speed, onAir: !g.quiet && g.air !== false, failed: !!g.failed, ...(heard ? { text: g.text, word: g.word, seconds: g.seconds, peaks: g.peaks, left: g.left, sound: `/said/${g.id}.mp3` } : {}) };
   }
   /** An appearance is given out a minute before its zero, so that every screen can start it at the same moment. */
   const early = (n) => host.left(NIGHT[n - 1]) > 70_000;
@@ -62,7 +62,7 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, noindex =
     m = /^\/api\/messages\/([a-z0-9]{10})$/.exec(path);
     if (m) {
       const g = store.get(m[1]); if (!g) return json(res, 404, { say: "There’s no message here." });
-      if (req.method === "DELETE") return store.remove(g.id, req.headers["x-key"]) ? json(res, 200, { ok: true }) : json(res, 403, { say: "Only the person who left it can take it back." });
+      if (req.method === "DELETE") return host.takeBack(g.id, req.headers["x-key"]) ? json(res, 200, { ok: true }) : json(res, 403, { say: "Only the person who left it can take it back." });
       return json(res, 200, open(g));
     }
     json(res, 404, { say: "Nothing here." });

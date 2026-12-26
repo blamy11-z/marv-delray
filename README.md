@@ -19,7 +19,7 @@ Made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
 | about a minute before | One sound file with a known zero is handed to every open page, so all of them say "one" in the same second. |
 | after | He writes a line in his diary, and a copy of the midnight goes to Box. |
 
-What people wrote never reaches the model that writes his jokes. It is read out word for word by code, so a message cannot give him orders and cannot leak early.
+What people wrote never reaches the model that writes his jokes. It is read out word for word by code, so a message cannot give him orders and cannot leak early. A second, separate question to Gemini decides whether a message may go on the show. Only a clear yes does it; without an answer the link still plays it.
 
 ## Where the Sprite comes in
 
@@ -34,7 +34,7 @@ You need Node 22 or newer and `ffmpeg`.
 
 ```sh
 npm run fonts   # the two display fonts may not be passed on in a repository
-npm test        # 24 tests, with a fake voice and a fake writer
+npm test        # with a fake voice and a fake writer, no keys needed
 ```
 
 On a laptop there is no gateway, so the same code takes `DEEPGRAM_API_KEY` and `GEMINI_API_KEY` from the environment:
@@ -66,7 +66,7 @@ data/places.json      facts about the 38 places, each with its source and a quot
 
 ## Limits
 
-He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back before its midnight without a trace; afterwards its link stops working, but what was said on the show was said.
+He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back at any time: its recording goes, and it is cut out of the show and of the copy in Box. Whoever heard it by then has heard it.
 
 ## Sources
 

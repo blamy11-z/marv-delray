@@ -21,6 +21,10 @@ test("a folder and a file that are already there are not a problem", async () =>
   const s = fresh(), fetch = async (u) => new Response(u.endsWith("/folders") ? '{"type":"error","status":409,"context_info":{"conflicts":[{"type":"folder","id":"55"}]}}' : "{}", { status: 409 });
   assert.deepEqual(await archive(s, { env, fetch }), [31]); assert.equal(s.read("box.json").folder, "55");
 });
+test("when a message was taken back, the old copy in Box goes before the new one comes", async () => {
+  const s = fresh(), seen = []; let id = 70; const fetch = async (u, i) => { seen.push(i.method); return i.method === "DELETE" ? new Response(null, { status: 204 }) : new Response(JSON.stringify(u.endsWith("/folders") ? { id: "9" } : { entries: [{ id: String(id++) }] }), { status: 201 }); };
+  await archive(s, { env, fetch }); s.write("box.json", { ...s.read("box.json"), done: [] }); await archive(s, { env, fetch }); assert.deepEqual(seen, ["POST", "POST", "POST", "DELETE", "DELETE", "POST", "POST"]); assert.deepEqual(s.read("box.json").files[31], ["72", "73"]);
+});
 test("when Box is down nothing is marked as put away", async () => { const s = fresh(); await assert.rejects(archive(s, { env, fetch: async () => new Response("no", { status: 503 }) }), /box 503/); assert.equal(s.read("box.json")?.done, undefined); });
 test("the sheet reads like a page and the names are safe for a folder", () => { assert.match(sheet(SHOW), /Hour 20\. 877 of 3,800/); assert.doesNotMatch(sheet(SHOW), /\b10\r/); assert.equal(title(31), "31 Chicago"); assert.equal(title(1), "01 Kiritimati"); });
 test("the four minutes of the automation reach all 38 midnights, each ten minutes before", () => {
