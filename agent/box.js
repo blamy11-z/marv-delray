@@ -16,9 +16,11 @@ async function folder(store, o) {
   catch (e) { id = /"conflicts":\s*\[?\s*\{[^}]*"id":\s*"(\d+)"/.exec(e.message)?.[1]; if (!id) throw e; } // it is there from an earlier try
   store.write("box.json", { ...b, folder: id }); return id;
 }
-async function upload(name, type, bytes, parent, o) {
-  const f = new FormData(); f.append("attributes", JSON.stringify({ name, parent: { id: parent } })); f.append("file", new Blob([bytes], { type }), name);
-  try { return (await (await call("box", "/api/2.0/files/content", { method: "POST", body: f }, o)).json()).entries?.[0]?.id; } catch (e) { if (!/ 409:/.test(e.message)) throw e; }
+/** Sends one file. When it is there already, it becomes a new version of it: the connector does not let anybody delete. */
+async function upload(name, type, bytes, parent, old, o) {
+  const f = new FormData(); f.append("attributes", JSON.stringify(old ? { name } : { name, parent: { id: parent } })); f.append("file", new Blob([bytes], { type }), name);
+  try { return (await (await call("box", `/api/2.0/files/${old ? `${old}/` : ""}content`, { method: "POST", body: f }, o)).json()).entries?.[0]?.id ?? old; }
+  catch (e) { const id = / 409:/.test(e.message) && !old && /"conflicts":\s*\[?\s*\{[^}]*"id":\s*"(\d+)"/.exec(e.message)?.[1]; if (!id) throw e; return upload(name, type, bytes, parent, id, o); }
 }
 /** Sends everything that is finished and not in Box yet. Returns the numbers it sent. */
 export async function archive(store, o = {}) {
@@ -26,8 +28,7 @@ export async function archive(store, o = {}) {
   for (const { n } of NIGHT) {
     if (done.has(n) || !store.has(`shows/${n}.json`)) continue;
     const id = await folder(store, o), s = store.show(n), old = store.read("box.json").files?.[n] ?? [];
-    for (const x of old) await call("box", `/2.0/files/${x}`, { method: "DELETE" }, o).catch((e) => { if (!/ 404:/.test(e.message)) throw e; }); // a message was taken back, so the old copy goes first
-    const files = [await upload(`${title(n)}.mp3`, "audio/mpeg", readFileSync(store.path(`shows/${n}.mp3`)), id, o), await upload(`${title(n)}.txt`, "text/plain", Buffer.from(sheet(s)), id, o)].filter(Boolean);
+    const files = [await upload(`${title(n)}.mp3`, "audio/mpeg", readFileSync(store.path(`shows/${n}.mp3`)), id, old[0], o), await upload(`${title(n)}.txt`, "text/plain", Buffer.from(sheet(s)), id, old[1], o)];
     done.add(n); sent.push(n); const b = store.read("box.json"); store.write("box.json", { ...b, done: [...done], files: { ...b.files, [n]: files } });
   }
   return sent;

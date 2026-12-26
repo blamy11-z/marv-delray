@@ -66,7 +66,7 @@ data/places.json      facts about the 38 places, each with its source and a quot
 
 ## Limits
 
-He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back at any time: its recording goes, and it is cut out of the show and of the copy in Box. Whoever heard it by then has heard it.
+He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back at any time: its recording goes, and it is cut out of the show, and the copy in Box is replaced. Whoever heard it by then has heard it.
 
 ## Sources
 

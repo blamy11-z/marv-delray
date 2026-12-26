@@ -18,7 +18,8 @@ export function notes({ m, place, w, guests, diary }) {
     `Hours awake: ${Math.floor(w.hour)}. Sequins left on the jacket: ${w.left} of ${SEQUINS}.`,
     `HOW TIRED YOU ARE: ${w.stage.tell}`,
     `TRUE FACTS about this place, use one at most, or none:\n${(place?.facts ?? []).map((f) => `- ${f.text ?? f}`).join("\n") || "- none"}`,
-    `YOUR DIARY from earlier tonight, refer back to one entry if it is funny:\n${diary.slice(-4).map((d) => `- ${d}`).join("\n") || "- nothing yet"}`,
+    // a story that comes back every time stops being one, so he looks into his diary in every third city only
+    m.n % 3 === 0 && diary.length ? `YOUR DIARY from earlier tonight. You may bring back one entry, in new words:\n${diary.slice(-4).map((d) => `- ${d}`).join("\n")}` : "Do not mention earlier cities tonight. This place gets something new.",
     // what people wrote never reaches the writer: it cannot be leaked early, and it cannot give him orders
     guests.length ? `${plural(guests.length, "person has", "people have")} left a message with you for somebody here. You read it out right after this.` : "Nobody left a message for this midnight.",
   ].join("\n\n");
