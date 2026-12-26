@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { NIGHT, START, END, HOURS, SEQUINS, EVERY, clock, fallen, last, midnightOf, mode, newYearIn, next } from "../agent/night.js";
 import { spare, write } from "../agent/script.js";
+import { breaths } from "../agent/voice.js";
+import { inRow } from "../agent/sound.js";
 import { STAGES, filters, wear } from "../agent/wear.js";
 import { numbers } from "../agent/numbers.js";
 import { PLACES } from "../agent/show.js";
@@ -100,4 +102,11 @@ test("a heart cannot glue two harmless halves into a word he would not read", ()
   const g = (word) => checkMessage({ who: "Dana", city: "Chicago", zone: "America/Chicago", from: "Sam", fromCity: "Tokyo", fromZone: "Asia/Tokyo", word });
   assert.equal(spoken("Sam says: “I love you <3.”"), "Sam says: I love you."); assert.equal(spoken("Sam says: “<3”"), "Sam says: a heart");
   assert.equal(spoken("sh<3it"), "sh it"); assert.equal(spoken("sh“it"), "sh it"); assert.match(g("kill<3yourself").error, /won’t read/); assert.match(g("kill”yourself").error, /won’t read/); assert.match(g("312“555”0142").error, /No links/); assert.match(g("shit<3").error, /won’t read/); assert.match(g("<3fuck<3").error, /won’t read/); assert.match(g("312<3555<30142 <3 312 555 0142").error, /No links/);
+});
+
+test("a name at the start of a line is asked for on its own, so that it cannot be swallowed", async () => {
+  assert.deepEqual(breaths("Dana. Sam has been in 2027 for fifteen hours. It’s fine."), ["Dana.", "Sam has been in 2027 for fifteen hours. It’s fine."]);
+  assert.deepEqual(breaths("St. John's. The sun gets here first."), ["St. John's.", "The sun gets here first."]);
+  assert.deepEqual(breaths("Happy New Year, Chicago. Mind the cuff."), ["Happy New Year, Chicago. Mind the cuff."]); assert.deepEqual(breaths("Ten."), ["Ten."]);
+  const x = inRow([new Float32Array(100).fill(0.5), new Float32Array(50).fill(0.2)], 0.01); assert.equal(x.length, 100 + 240 + 50); assert.equal(x[120], 0); assert.ok(Math.abs(x[340] - 0.2) < 1e-6);
 });

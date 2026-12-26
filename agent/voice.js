@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { call } from "./gateway.js";
 import { filters } from "./wear.js";
 import { spoken } from "../web/js/words.js";
-import { RATE, fromPcm, level, peaks, seconds, toPcm, trim } from "./sound.js";
+import { RATE, fromPcm, inRow, level, peaks, seconds, toPcm, trim } from "./sound.js";
 
 export const VOICE = process.env.MARV_VOICE ?? "aura-2-arcas-en";
 export async function deepgram(text, { model = VOICE, ...o } = {}) {
@@ -29,7 +29,7 @@ async function heard(speak, t) {
   const wav = await speak(t); let top = 0; for (let i = 44; i + 1 < wav.length; i += 2) top = Math.max(top, Math.abs(wav.readInt16LE(i)));
   if (top < 600) throw new Error(`silence instead of "${t.slice(0, 40)}"`); return wav;
 }
-const louder = (t) => (/^\w+\.$/.test(t) ? t.replace(".", "!") : t);
+const louder = (t) => (/^\S+\.$/.test(t) ? t.replace(".", "!") : t);
 /** The line in his rested voice. `keep`: a folder where this clean recording is kept for the next time. */
 export async function clean(text, { speak = deepgram, keep } = {}) {
   const t = spoken(text), file = keep && join(keep, createHash("sha1").update(`${VOICE}|${t}`).digest("hex").slice(0, 16) + ".wav");
@@ -37,9 +37,15 @@ export async function clean(text, { speak = deepgram, keep } = {}) {
   if (!wav) { wav = await insist((again) => heard(speak, again ? louder(t) : t)); if (file) { await mkdir(keep, { recursive: true }); await writeFile(file, wav); } }
   return wav;
 }
-/** Says a line in the voice of that hour. */
+/** The short opening of a line, up to three words, and the rest of it. */
+export const breaths = (text) => /^(\S+(?: \S+){0,2}[.!]) (\S.*)$/s.exec(text.trim())?.slice(1) ?? [text];
+/**
+ * Says a line in the voice of that hour. A line often starts with nothing but a name: "Dana. Sam has been in 2027…", and the voice
+ * service now and then swallows exactly that word. So a short opening is asked for on its own and put in front with a rest.
+ */
 export async function say(text, voice, o = {}) {
-  return level(trim(fromPcm(await ffmpeg(["-i", "pipe:0", "-af", filters(voice), "-ac", "1", "-ar", String(RATE), "-f", "s16le", "pipe:1"], await clean(text, o)))));
+  const worn = await Promise.all(breaths(text).map(async (t) => level(trim(fromPcm(await ffmpeg(["-i", "pipe:0", "-af", filters(voice), "-ac", "1", "-ar", String(RATE), "-f", "s16le", "pipe:1"], await clean(t, o)))))));
+  return worn.length > 1 ? inRow(worn, 0.34 / voice.tempo) : worn[0];
 }
 export const mp3 = (x) => ffmpeg(["-f", "s16le", "-ar", String(RATE), "-ac", "1", "-i", "pipe:0", "-b:a", "56k", "-f", "mp3", "pipe:1"], toPcm(x));
 /** A finished recording: the file and what the page needs to show it. */

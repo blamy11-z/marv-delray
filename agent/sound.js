@@ -16,6 +16,12 @@ export function level(x, target = 0.11) {
   let s = 0, n = 0; for (let i = 0; i + 480 <= x.length; i += 480) { let e = 0; for (let j = 0; j < 480; j++) e += x[i + j] ** 2; if (e / 480 > 4e-4) { s += e; n += 480; } }
   const k = n ? Math.min(8, target / Math.sqrt(s / n)) : 1; return x.map((v) => Math.tanh(v * k * 1.05) / 1.05);
 }
+/** Pieces of speech one after another, with a rest of `pause` seconds between them. */
+export function inRow(parts, pause) {
+  const gap = Math.round(pause * RATE), out = new Float32Array(parts.reduce((n, p) => n + p.length, 0) + gap * (parts.length - 1)); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length + gap; }
+  return out;
+}
 /** A small stage bell for the moment itself: four soft partials of a warm chord. */
 export function bell(gain = 0.16) {
   const x = silence(4.5); for (const [f, a, d] of [[523.25, 1, 1.5], [659.25, 0.7, 1.3], [783.99, 0.55, 1.1], [1318.5, 0.22, 0.6], [2093, 0.1, 0.3], [261.63, 0.5, 1.9]]) for (let i = 0; i < x.length; i++) { const t = i / RATE; x[i] += Math.sin(6.28318 * f * t) * a * Math.exp(-t / d) * Math.min(1, t / 0.004) * gain * 0.4; }
