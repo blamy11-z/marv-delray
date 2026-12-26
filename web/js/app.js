@@ -121,7 +121,7 @@ function lists() {
   let head = $(".ahead-head"), list = $(".ahead"); if (!list) { box.after((head = el("p", { className: "ahead-head" })), (list = el("ol", { className: "ahead" }))); }
   head.hidden = list.hidden = !ahead.length; head.textContent = done.length ? "Still to come. Press a city to leave a message there." : "On your clock. Press a city to leave a message there.";
   list.replaceChildren(...ahead.map((m, i) => { const b = el("button", { type: "button" }, el("span", { textContent: m.city }), el("small", { textContent: localTime(m.at) })); b.addEventListener("click", () => ask4.open({ to: { city: m.city, zone: m.zone }, alone: false })); return el("li", { className: i ? "" : "next" }, b); }));
-  text("[data-list-title]", mode === "after" ? "All 38 midnights, kept" : "All 38 midnights"); text("[data-list-note]", mode === "after" ? "Every countdown the way it went out." : done.length ? `${done.length} behind him, ${ahead.length} to go.` : "Eleven of them come at half past or a quarter past.");
+  text("[data-list-title]", mode === "after" ? "All 38 midnights, kept" : "All 38 midnights"); text("[data-list-note]", mode === "after" ? "Every countdown the way it went out." : done.length ? `${NIGHT.length - ahead.length} behind him, ${ahead.length} to go.` : "Eleven of them come at half past or a quarter past.");
 }
 function yours() {
   const list = mine(), box = $(".yours"), t = showTime(); text("[data-yours-note]", list.length ? "Only this browser remembers them." : "");
