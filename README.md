@@ -16,7 +16,7 @@ Made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
 | a few seconds later | Gemini writes the greeting. `agent/check.js` reads it. A number, a country, a state or a big city that is not in the notes, a rude word, or a hint that he is human sends it back with the reason. After three refusals, or when the model stays silent, he uses spare lines written in advance, and the archive says so. |
 | right after | Deepgram gives him a voice. `agent/wear.js` ages it: lower, slower, more grit, by the hour. |
 | 75 seconds before | The list of messages closes. Every message gets its own recording. Ten go on the show. |
-| about 40 seconds before | One sound file with a known zero is handed to every open page, so all of them say "one" in the same second. The text of the messages follows at zero. |
+| about 40 seconds before | One sound file with a known zero is handed to every open page, so all of them say "one" in the same second. The messages in it, words and sound, are held back until zero. |
 | after | He writes a line in his diary, and a copy of the midnight, without the messages, goes to Box. |
 
 What people wrote never reaches the model that writes his jokes. It is read out word for word by code, so a message cannot give him orders and cannot leak early. A second, separate question to Gemini decides whether a message may go on the show. Only a clear yes does it; without an answer the link still plays it.

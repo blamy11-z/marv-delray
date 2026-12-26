@@ -19,7 +19,7 @@ async function backstage(t, at, { judge = async () => ({ air: true }), ...limits
   const host = makeHost({ store, clock, speak, judge, log() {}, ask: async () => ({ before: "Chicago. I left a cuff in Denver and it has not written.", after: "Happy New Year, Chicago. Mind the cuff.", diary: "Lost a cuff." }) });
   const s = serve({ store, host, clock, ...limits }); await new Promise((r) => s.listen(0, "127.0.0.1", r)); t.after(() => s.close());
   const base = `http://127.0.0.1:${s.address().port}`, call = async (p, o) => { const r = await fetch(base + p, o); return { code: r.status, body: await r.json().catch(() => null), type: r.headers.get("content-type") }; };
-  return { dir, clock, store, host, call, send: (g, ip = "203.0.113.9") => call("/api/messages", { method: "POST", headers: { "Content-Type": "application/json", ...(ip ? { "Fly-Client-IP": ip } : {}) }, body: JSON.stringify(g) }) };
+  return { base, dir, clock, store, host, call, send: (g, ip = "203.0.113.9") => call("/api/messages", { method: "POST", headers: { "Content-Type": "application/json", ...(ip ? { "Fly-Client-IP": ip } : {}) }, body: JSON.stringify(g) }) };
 }
 const until = async (f) => { for (let i = 0; i < 100; i++) { if (f()) return; await new Promise((r) => setTimeout(r, 50)); } throw new Error("it never happened"); };
 const CHICAGO = NIGHT[30];
@@ -44,9 +44,12 @@ test("the show is given out just before it starts, and what people wrote is cove
   const b = await backstage(t, CHICAGO.at - 3_600_000), { body } = await b.send(DANA); await until(() => b.store.get(body.id).air);
   b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 70_000; await b.host.goOnAir(CHICAGO); const { zero } = b.store.show(31);
   b.clock.t = CHICAGO.at - (zero + 14) * 1000; assert.equal((await b.call("/api/shows/31")).code, 404); assert.equal((await b.call("/sound/31.mp3")).code, 404);
-  b.clock.t = CHICAGO.at - (zero + 10) * 1000; const soon = (await b.call("/api/shows/31")).body; assert.equal(soon.held, true); assert.equal((await b.call("/sound/31.mp3")).code, 200);
-  assert.ok(soon.parts.some((p) => p.id === body.id)); assert.doesNotMatch(JSON.stringify(soon), /lamp|Dana/); assert.deepEqual((await b.call("/api/shows")).body, []);
-  b.clock.t = CHICAGO.at + 1; const then = (await b.call("/api/shows/31")).body; assert.equal(then.held, false); assert.match(JSON.stringify(then.parts), /lamp/); assert.equal((await b.call("/api/shows")).body.length, 1);
+  b.clock.t = CHICAGO.at - (zero + 10) * 1000; const soon = (await b.call("/api/shows/31")).body; assert.equal(soon.held, true); const all = readFileSync(b.store.path("shows/31.mp3")), first = b.store.show(31).parts.find((p) => p.id).at;
+  const got = []; let over = false; const r = await fetch(`${b.base}/sound/31.mp3`), read = (async () => { for await (const c of r.body) got.push(Buffer.from(c)); over = true; })(); assert.equal(r.status, 200);
+  await new Promise((ok) => setTimeout(ok, 400)); const now = Buffer.concat(got).length; assert.equal(over, false, "the rest waits for midnight"); assert.ok(now <= first * 7000 && now > (first - 1) * 7000, `${now} bytes, the messages start at ${first} s`); assert.ok(first > zero + 1);
+  const late = fetch(`${b.base}/sound/31.mp3`, { headers: { Range: `bytes=${now + 100}-` } }).then((x) => x.arrayBuffer());
+  assert.ok(soon.parts.some((p) => p.kind === "message")); assert.doesNotMatch(JSON.stringify(soon), new RegExp(body.id), "the address of the message stays secret too"); assert.doesNotMatch(JSON.stringify(soon), /lamp|Dana/); assert.deepEqual((await b.call("/api/shows")).body, []);
+  b.clock.t = CHICAGO.at + 1; const then = (await b.call("/api/shows/31")).body; assert.equal(then.held, false); assert.match(JSON.stringify(then.parts), /lamp/); await read; assert.ok(Buffer.concat(got).equals(all), "nothing is lost at the seam"); assert.equal((await late).byteLength, all.length - now - 100); assert.equal((await b.call("/api/shows")).body.length, 1);
 });
 test("a voice that was away gets five more tries, not a hundred", async (t) => {
   const b = await backstage(t, CHICAGO.at + 60_000), { body } = await b.send(DANA); await until(() => b.store.has(`said/${body.id}.mp3`)); rmSync(b.store.path(`said/${body.id}.mp3`));
@@ -102,7 +105,7 @@ test("a silent recording is asked for again and never kept", async () => {
   await assert.rejects(say("Seven.", { semitones: 0, tempo: 1, grit: 0 }, { keep: dir, speak: async () => wav(0) }), /silence/); assert.equal(readdirSync(dir).length, 1);
 });
 test("an address can be made up, so the whole site has a limit too, and the front door is not taken for one person", async (t) => {
-  const b = await backstage(t, CHICAGO.at - 3_600_000, { perHour: 2, everybody: 5 });
-  for (let i = 0; i < 3; i++) assert.equal((await b.send(DANA, "")).code, 201, "no address: only the common limit counts");
+  const b = await backstage(t, CHICAGO.at - 3_600_000, { perHour: 1, everybody: 5, unknown: 3 });
+  for (const ip of ["", "10.0.0.1", "192.168.1.7"]) assert.equal((await b.send(DANA, ip)).code, 201); assert.equal((await b.send(DANA, "10.0.0.2")).code, 429, "a made up inside address is no way around the limit");
   assert.equal((await b.send(DANA, "203.0.113.1")).code, 201); assert.equal((await b.send(DANA, "203.0.113.2")).code, 201); assert.equal((await b.send(DANA, "203.0.113.3")).code, 429);
 });
