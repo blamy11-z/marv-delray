@@ -126,3 +126,8 @@ test("a diary line that repeats itself does not cost him the lines he says", asy
   assert.deepEqual(check(s.diary, { n: m.n, city: m.city, left: 900, hour: 20, facts: [], guests: [], diary: [], max: 22 }), []);
   assert.equal((await write(show, { ask: async () => ({ ...line, before: "Chicago. 77 cuffs." }), pause: 1 })).spare, true);
 });
+
+test("he does not say the same sentence before midnight and after it", async () => {
+  const m = NIGHT[32], asked = [], kind = "I never figured show business had that kind of kindness in it.", ask = async (q) => (asked.push(q), { before: `Los Angeles, hello. The horses get a day off. ${kind}`, after: asked.length > 1 ? "Happy New Year, Los Angeles. Ask the horses." : `Happy New Year, Los Angeles. ${kind}`, diary: "Los Angeles was kind to the horses." });
+  const s = await write({ m, place: { facts: [] }, w: wear(m.at), guests: [], diary: [], earlier: [] }, { ask, pause: 1 }); assert.equal(s.after, "Happy New Year, Los Angeles. Ask the horses."); assert.match(s.log[0].bad.join(), /after: he already said/);
+});
