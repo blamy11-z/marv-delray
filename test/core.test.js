@@ -5,6 +5,7 @@ import { spare, write } from "../agent/script.js";
 import { STAGES, filters, wear } from "../agent/wear.js";
 import { numbers } from "../agent/numbers.js";
 import { PLACES } from "../agent/show.js";
+import { spoken } from "../agent/voice.js";
 import { check, checkMessage, repeated, worn } from "../agent/check.js";
 
 test("there are exactly 38 different midnights, 26 hours from first to last", () => {
@@ -94,4 +95,9 @@ test("he may use the idea, but not read it aloud", () => {
   assert.match(check("Tehran, hello. You finish it anyway, out of respect, and it turns out to be a compliment.", ctx).join(), /copies/);
   assert.deepEqual(check("Tehran, I’ve lost the start of this sentence. I’m finishing it for you all the same.", ctx), []);
   assert.match(check("Tehran is hard to say through a dry throat.", ctx).join(), /no body/);
+});
+test("a heart cannot glue two harmless halves into a word he would not read", () => {
+  const g = (word) => checkMessage({ who: "Dana", city: "Chicago", zone: "America/Chicago", from: "Sam", fromCity: "Tokyo", fromZone: "Asia/Tokyo", word });
+  assert.equal(spoken("Sam says: “I love you <3.”"), "Sam says: I love you."); assert.equal(spoken("Sam says: “<3”"), "Sam says: a heart");
+  assert.equal(spoken("sh<3it"), "sh it"); assert.match(g("shit<3").error, /won’t read/); assert.match(g("<3fuck<3").error, /won’t read/); assert.match(g("312<3555<30142 <3 312 555 0142").error, /No links/);
 });

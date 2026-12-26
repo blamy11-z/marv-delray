@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { NIGHT, SEQUINS, HOURS, midnightOf } from "./night.js";
 import { numbers } from "./numbers.js";
+import { unheart } from "../web/js/words.js";
 
 const RUDE = /\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick(?:s|head)?|cock|pussy|asshole|bastard|whore|slut|nigg\w*|fag\w*|retard\w*|rape\w*|nazi\w*|hitler|suicide|kill (?:your|my|him|her|them)\w*)\b/i;
 const HUMAN = /\b(i am|i'm|i’m|as) (?:just |only )?(?:a |an )?(?:(?:real|actual|living|live|mere|warm|breathing|flesh[- ]and[- ]blood|only) ){0,3}(?:human|person|man|guy)\b|\bnot an? (?:ai|robot|machine)\b|\bmy (?:pulse|heartbeat|blood|doctor|wife|husband|mother|father|childhood)\b/i;
@@ -28,7 +29,7 @@ export function check(text, ctx) {
   const max = ctx.max ?? 60; if (wordsOf(t) > max) bad.push(`it is ${wordsOf(t)} words long, the limit is ${max}`);
   if (RUDE.test(t)) bad.push("it has a rude word"); if (HUMAN.test(t)) bad.push("it says or hints that he is human, he is an AI and never hides it");
   if (BODY.test(t)) bad.push(`it says “${BODY.exec(t)[0].toLowerCase()}”, and he has no body, only the jacket`);
-  const run = copied(t, ctx.idea); if (run) bad.push(`it copies “${run}” from the idea, say it in your own words, as yourself`);
+  const run = copied(t, ctx.idea); if (run) bad.push(`it copies “${run}” from the idea instead of saying it his own way`);
   if (STAGE.test(t)) bad.push("it has stage directions, markup or a link, write only the words he says"); if (EMOJI.test(t)) bad.push("it has an emoji");
   if (/\d{1,2}:\d{2}/.test(t)) bad.push("it says a clock time, the screen shows the time, he does not");
   if (ctx.needCity && !t.includes(ctx.city)) bad.push(`it never says ${ctx.city}`);
@@ -56,7 +57,7 @@ export function repeated(text, earlier) { const used = new Set(earlier.flatMap(s
 const tidy = (v) => String(v ?? "").normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim();
 const NAME = /^[\p{L}\p{M}][\p{L}\p{M}'’. -]*$/u;
 /** A typed heart and a pair of years look like markup and like a phone number, and are neither. */
-const harmless = (t) => t.replace(/<3+(?!\d)/g, " ").replace(/\b(?:19|20)\d\d ?[-–] ?(?:19|20)\d\d\b/g, " ");
+const harmless = (t) => unheart(t).replace(/\b(?:19|20)\d\d ?[-–] ?(?:19|20)\d\d\b/g, " ");
 const CONTACT = /https?:|www\.|@|\.(com|net|org|io|xyz|gg|me)\b|\d[\d ().-]{5,}\d|[<>{}[\]\\]/i;
 
 /**
@@ -72,7 +73,7 @@ export function checkMessage(input) {
   if ([...g.word].length > 120) return { error: "Keep it to 120 letters. He has 38 of these to do." };
   if (CONTACT.test(harmless(`${g.who} ${g.from} ${g.word}`))) return { error: "No links, emails or phone numbers, please." };
   const name = (n) => (n === "Dick" ? "" : n); // somebody’s grandfather
-  if (RUDE.test(`${name(g.who)} ${name(g.from)} ${g.city} ${g.fromCity} ${g.word}`)) return { error: "He won’t read that one out." };
+  if (RUDE.test(`${name(g.who)} ${name(g.from)} ${g.city} ${g.fromCity} ${g.word} ${unheart(g.word)}`)) return { error: "He won’t read that one out." };
   if (!g.from) Object.assign(g, { fromCity: "", fromZone: "", word: "" });
   return { message: { ...g, quiet: !!input?.quiet && !!g.from } };
 }

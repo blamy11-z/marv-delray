@@ -38,3 +38,5 @@ export function said(g, { since = 0 } = {}) {
     : `${from} is at this same midnight, thinking of you.`;
   return word.trim() ? `${who}. ${where} ${from} says: ${quote(word)}` : `${who}. ${where} No words, ${from} just wanted you to hear your name.`;
 }
+/** A typed heart is seen and not said. It leaves a gap behind, never nothing: what is checked and what is spoken stay the same words. */
+export const unheart = (t) => t.replace(/<3+(?!\d)/g, " ");
