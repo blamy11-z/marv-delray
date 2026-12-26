@@ -78,7 +78,8 @@ function frame() {
   if (!city) { clock.hidden = true; text("[data-state]", "2027 is everywhere"); text("[data-city]", "He made it to the last one."); }
   else if (after) { clock.hidden = false; if (clock.dataset.y !== "1") { clock.dataset.y = "1"; clock.replaceChildren(el("span", { textContent: "2027" })); } text("[data-state]", `Midnight ${on.m.n} of 38, ${trial ? "a rehearsal" : "on air"}`); text("[data-city]", on.m.city); }
   else { clock.hidden = false; clock.dataset.y = ""; put(clock, ms); text("[data-state]", trial ? `Midnight ${city.n} of 38, a rehearsal` : mode === "before" ? "The first midnight" : `Midnight ${city.n} of 38, ${on ? "on air" : "coming up"}`); text("[data-city]", city.city); }
-  const said = on && partAt(on.s, on.t); $("[data-talks]").classList.toggle("now", !!said); text("[data-talks]", said ? (said.kind === "message" ? said.text || "This one is for somebody." : `“${said.text}”`) : IDLE[mode === "live" && t < START ? "soon" : mode]);
+  const said = on && partAt(on.s, on.t); if (after && said?.example) text("[data-state]", `Midnight ${on.m.n} of 38, an example message`);
+  $("[data-talks]").classList.toggle("now", !!said); text("[data-talks]", said ? (said.kind === "message" ? said.text || "This one is for somebody." : `“${said.text}”`) : IDLE[mode === "live" && t < START ? "soon" : mode]);
   follow(trial ? null : on);
   if (after && !trial && on.s.held && !on.s.asked) { on.s.asked = true; ask(`/api/shows/${on.m.n}`).then((s) => full.set(on.m.n, s), () => setTimeout(() => (on.s.asked = false), 1000)); } // the messages are readable from zero on
   if (on && loud(on.s.peaks, on.t) > 0.16 && performance.now() - lit > 130) { lit = performance.now(); j.talk(0.3 + loud(on.s.peaks, on.t)); }
@@ -106,7 +107,7 @@ const rows = new Map();
 function row(s) {
   if (rows.has(s.n)) return rows.get(s.n);
   const m = NIGHT[s.n - 1], b = el("button", { className: "play", type: "button" }), bar = el("div", { className: "bar" }), line = el("p", { className: "quote-line", textContent: s.before }), extra = el("p", { className: "people" });
-  if (s.people.length) s.people.forEach((g, i) => extra.append(i ? ", " : "For ", el("b", { textContent: g.who }), g.from ? ` from ${g.from}` : "")); if (s.more) extra.append(`${s.people.length ? " and " : ""}${s.more} more by link`); if (extra.childNodes.length) extra.append("."); if (s.spare) extra.append(`${extra.childNodes.length ? " " : ""}A spare line, written in advance.`);
+  if (s.people.length) s.people.forEach((g, i) => extra.append(i ? ", " : "For ", el("b", { textContent: g.who }), `${g.from ? ` from ${g.from}` : ""}${g.example ? " (example)" : ""}`)); if (s.more) extra.append(`${s.people.length ? " and " : ""}${s.more} more by link`); if (extra.childNodes.length) extra.append("."); if (s.spare) extra.append(`${extra.childNodes.length ? " " : ""}A spare line, written in advance.`);
   let parts = null;
   player(b, { src: `/sound/${s.n}.mp3`, name: `midnight in ${s.city}`, at(t, on) { bar.style.transform = `scaleX(${on ? t / s.seconds : 0})`; parts ??= ask(`/api/shows/${s.n}`).then((d) => (parts = d.parts), () => (parts = [])); const p = on && Array.isArray(parts) && partAt({ parts }, t); const say = p ? p.text : s.before; if (line.textContent !== say) line.textContent = say; } });
   b.addEventListener("click", () => { if (sound) { sound = false; air.pause(); buttons(); } });

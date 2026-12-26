@@ -9,6 +9,7 @@ import { host as makeHost, LAST_CALL } from "../agent/host.js";
 import { household, serve } from "../agent/server.js";
 import { ffmpeg, say } from "../agent/voice.js";
 import { NIGHT } from "../agent/night.js";
+import { examples } from "../scripts/examples.js";
 
 const wav = (loud = 9000, s = 0.5) => { const n = Math.round(s * 24000), b = Buffer.alloc(44 + n * 2); b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(24000, 24); b.writeUInt32LE(48000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 12) * loud), 44 + i * 2); return b; };
 const speak = async () => wav();
@@ -120,4 +121,12 @@ test("a household is one address, or half of a long one, and never an address fr
   for (const ip of ["", null, "nonsense", "1.2.3", "127.0.0.1", "::1", "::", "::ffff:10.0.0.1", "10.2.3.4", "100.64.1.1", "172.20.0.1", "192.168.0.9", "169.254.1.1", "fdaa:0:1::3", "fe80::1", "203.0.113.9, 10.0.0.1"]) assert.equal(household(ip), null, String(ip));
   assert.equal(household("203.0.113.9"), "203.0.113.9"); assert.equal(household("::ffff:203.0.113.9"), "203.0.113.9"); assert.equal(household(" 203.0.113.9 "), "203.0.113.9");
   assert.equal(household("2001:db8:12:34::7"), "2001:db8:12:34"); assert.equal(household("2001:0db8:0012:0034:aaaa:bbbb:cccc:dddd"), "2001:db8:12:34"); assert.equal(household("2001:db8::7"), "2001:db8:0:0");
+});
+test("a message we wrote ourselves says so everywhere, and nobody else can claim or lose the mark", async (t) => {
+  const b = await backstage(t, CHICAGO.at - 3_600_000); assert.deepEqual(examples(b.store), { added: 12, removed: 0 }); assert.equal(examples(b.store).added, 0, "twice is once");
+  const real = (await b.send({ ...DANA, example: true })).body, maya = b.store.at(31).find((g) => g.who === "Maya"); assert.equal(b.store.get(real.id).example, undefined); b.store.set(maya.id, { air: true }); await until(() => b.store.get(real.id).air);
+  assert.equal((await b.call(`/api/messages/${maya.id}`)).body.example, true); assert.equal((await b.call(`/api/messages/${real.id}`)).body.example, false);
+  b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 60_000; await b.host.goOnAir(CHICAGO); b.clock.t = CHICAGO.at + 1;
+  const parts = (await b.call("/api/shows/31")).body.parts.filter((p) => p.kind === "message"); assert.deepEqual(parts.map((p) => [/^Maya/.test(p.text), p.example]), [[true, true], [false, false]]);
+  assert.deepEqual((await b.call("/api/shows")).body[0].people.map((g) => [g.who, g.example]), [["Maya", true], ["Dana", false]]); assert.equal(examples(b.store, { remove: true }).removed, 12); assert.equal(b.store.count(), 1);
 });

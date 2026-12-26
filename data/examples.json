@@ -1,0 +1,14 @@
+[
+  {"who": "Nina", "city": "Sydney", "zone": "Australia/Sydney", "from": "Kate", "fromCity": "Portland", "fromZone": "America/Los_Angeles", "word": "I know it’s summer there. I’m still sending you a scarf."},
+  {"who": "Kenji", "city": "Tokyo", "zone": "Asia/Tokyo", "from": "Alex", "fromCity": "New York", "fromZone": "America/New_York", "word": "The train card still has money on it. I’m saving it for next time."},
+  {"who": "Priya", "city": "Mumbai", "zone": "Asia/Kolkata", "from": "Dev", "fromCity": "San Francisco", "fromZone": "America/Los_Angeles", "word": "I made the dal. It was almost yours."},
+  {"who": "Omar", "city": "Cairo", "zone": "Africa/Cairo", "from": "Leah", "fromCity": "Detroit", "fromZone": "America/Detroit", "word": "Your soup recipe is wrong and I make it every week."},
+  {"who": "nightowl", "city": "Paris", "zone": "Europe/Paris", "from": "Jo", "fromCity": "Nashville", "fromZone": "America/Chicago", "word": "You said we’d both be asleep by ten. Look at us."},
+  {"who": "Biscuit", "city": "London", "zone": "Europe/London", "from": "Moth", "fromCity": "Austin", "fromZone": "America/Chicago", "word": "You owe me a rematch. Bring the good controller."},
+  {"who": "Grandpa Lou", "city": "Boston", "zone": "America/New_York", "from": "Ellie", "fromCity": "Seattle", "fromZone": "America/Los_Angeles", "word": "I kept your radio. It only gets the one station."},
+  {"who": "Maya", "city": "Chicago", "zone": "America/Chicago", "from": "Theo", "fromCity": "Seattle", "fromZone": "America/Los_Angeles", "word": "The plant is alive. I talk to it, like you said."},
+  {"who": "June", "city": "Denver", "zone": "America/Denver", "from": "", "fromCity": "", "fromZone": "", "word": ""},
+  {"who": "pixel", "city": "Los Angeles", "zone": "America/Los_Angeles", "from": "", "fromCity": "", "fromZone": "", "word": ""},
+  {"who": "Walt", "city": "Anchorage", "zone": "America/Anchorage", "from": "Dee", "fromCity": "Miami", "fromZone": "America/New_York", "word": "Send a picture of the snow. Not the truck. The snow."},
+  {"who": "Sam", "city": "Honolulu", "zone": "Pacific/Honolulu", "from": "", "fromCity": "", "fromZone": "", "word": ""}
+]

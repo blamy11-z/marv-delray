@@ -31,6 +31,7 @@ export function store(dir) {
     },
     /** Messages for one midnight, first come first said. */
     at: (n) => [...messages.values()].filter((m) => m.n === n),
+    all: () => [...messages.values()],
     count: () => messages.size,
     diary: () => read("diary.json", []),
     note(n, text) { const d = read("diary.json", []).filter((x) => x.n !== n); d.push({ n, text }); write("diary.json", d.sort((a, b) => a.n - b.n)); },
