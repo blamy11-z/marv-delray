@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { store as openStore } from "../agent/store.js";
 import { host as makeHost, LAST_CALL } from "../agent/host.js";
-import { serve } from "../agent/server.js";
+import { household, serve } from "../agent/server.js";
 import { ffmpeg, say } from "../agent/voice.js";
 import { NIGHT } from "../agent/night.js";
 
@@ -29,7 +29,7 @@ test("the words stay secret until that midnight, and then the link plays them", 
   const early = (await b.call(`/api/messages/${sent.body.id}`)).body; assert.equal(early.who, "Dana"); for (const k of ["word", "text", "sound", "key"]) assert.equal(early[k], undefined, `${k} is out too early`);
   assert.equal((await b.call(`/said/${sent.body.id}.mp3`)).code, 404);
   b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - LAST_CALL + 1000; await b.host.goOnAir(CHICAGO);
-  assert.equal((await b.call(`/api/messages/${sent.body.id}`)).body.text, undefined); assert.equal((await b.call("/api/shows/31")).code, 404, "the show is given out only a minute before");
+  assert.equal((await b.call(`/api/messages/${sent.body.id}`)).body.text, undefined); assert.deepEqual(Object.keys((await b.call("/api/shows/31")).body), ["n", "wait"], "the show is given out only half a minute before");
   b.clock.t = CHICAGO.at + 1; const late = (await b.call(`/api/messages/${sent.body.id}`)).body; assert.match(late.text, /fifteen hours/); assert.equal(late.key, undefined);
   const show = (await b.call("/api/shows/31")).body; assert.equal(show.parts.filter((p) => p.kind === "count").length, 10); assert.ok(show.parts.some((p) => p.kind === "message"));
   const zero = show.parts.find((p) => p.text === "10").at + 10; assert.ok(Math.abs(zero - show.zero) < 0.02, "ten is said ten seconds before zero");
@@ -43,7 +43,7 @@ test("a message in the last minute is recorded at once, and still waits for midn
 test("the show is given out just before it starts, and what people wrote is covered until zero", async (t) => {
   const b = await backstage(t, CHICAGO.at - 3_600_000), { body } = await b.send(DANA); await until(() => b.store.get(body.id).air);
   b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 70_000; await b.host.goOnAir(CHICAGO); const { zero } = b.store.show(31);
-  b.clock.t = CHICAGO.at - (zero + 14) * 1000; assert.equal((await b.call("/api/shows/31")).code, 404); assert.equal((await b.call("/sound/31.mp3")).code, 404);
+  b.clock.t = CHICAGO.at - (zero + 14) * 1000; const wait = await b.call("/api/shows/31"); assert.equal(wait.code, 202); assert.deepEqual(wait.body, { n: 31, wait: 2000 }); assert.equal((await b.call("/sound/31.mp3")).code, 404);
   b.clock.t = CHICAGO.at - (zero + 10) * 1000; const soon = (await b.call("/api/shows/31")).body; assert.equal(soon.held, true); const all = readFileSync(b.store.path("shows/31.mp3")), first = b.store.show(31).parts.find((p) => p.id).at;
   const got = []; let over = false; const r = await fetch(`${b.base}/sound/31.mp3`), read = (async () => { for await (const c of r.body) got.push(Buffer.from(c)); over = true; })(); assert.equal(r.status, 200);
   await new Promise((ok) => setTimeout(ok, 400)); const now = Buffer.concat(got).length; assert.equal(over, false, "the rest waits for midnight"); assert.ok(now <= first * 7000 && now > (first - 1) * 7000, `${now} bytes, the messages start at ${first} s`); assert.ok(first > zero + 1);
@@ -108,4 +108,16 @@ test("an address can be made up, so the whole site has a limit too, and the fron
   const b = await backstage(t, CHICAGO.at - 3_600_000, { perHour: 1, everybody: 5, unknown: 3 });
   for (const ip of ["", "10.0.0.1", "192.168.1.7"]) assert.equal((await b.send(DANA, ip)).code, 201); assert.equal((await b.send(DANA, "10.0.0.2")).code, 429, "a made up inside address is no way around the limit");
   assert.equal((await b.send(DANA, "203.0.113.1")).code, 201); assert.equal((await b.send(DANA, "203.0.113.2")).code, 201); assert.equal((await b.send(DANA, "203.0.113.3")).code, 429);
+});
+test("a message that is taken back while a player waits for midnight never leaves the server", async (t) => {
+  const b = await backstage(t, CHICAGO.at - 3_600_000), { body } = await b.send(DANA); await until(() => b.store.get(body.id).air);
+  b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 70_000; await b.host.goOnAir(CHICAGO); const { zero, parts } = b.store.show(31); b.clock.t = CHICAGO.at - (zero + 10) * 1000;
+  let n = 0; const read = (async () => { for await (const c of (await fetch(`${b.base}/sound/31.mp3`)).body) n += c.length; })(); await until(() => n > 0);
+  assert.equal((await b.call(`/api/messages/${body.id}`, { method: "DELETE", headers: { "X-Key": body.key } })).code, 200); b.clock.t = CHICAGO.at + 1;
+  await assert.rejects(read); assert.ok(n <= parts.find((p) => p.id).at * 7000); await until(() => b.host.whole(31)); assert.equal((await b.call("/sound/31.mp3")).code, 200, "the next request gets the clean one");
+});
+test("a household is one address, or half of a long one, and never an address from inside", () => {
+  for (const ip of ["", null, "nonsense", "1.2.3", "127.0.0.1", "::1", "::", "::ffff:10.0.0.1", "10.2.3.4", "100.64.1.1", "172.20.0.1", "192.168.0.9", "169.254.1.1", "fdaa:0:1::3", "fe80::1", "203.0.113.9, 10.0.0.1"]) assert.equal(household(ip), null, String(ip));
+  assert.equal(household("203.0.113.9"), "203.0.113.9"); assert.equal(household("::ffff:203.0.113.9"), "203.0.113.9"); assert.equal(household(" 203.0.113.9 "), "203.0.113.9");
+  assert.equal(household("2001:db8:12:34::7"), "2001:db8:12:34"); assert.equal(household("2001:0db8:0012:0034:aaaa:bbbb:cccc:dddd"), "2001:db8:12:34"); assert.equal(household("2001:db8::7"), "2001:db8:0:0");
 });

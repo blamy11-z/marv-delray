@@ -1,5 +1,6 @@
 // The page, the messages and the sound, all from one small process on the Sprite.
 import http from "node:http";
+import { BlockList, isIP } from "node:net";
 import { createHash } from "node:crypto";
 import { createReadStream, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
@@ -13,8 +14,15 @@ const WEB = fileURLToPath(new URL("../web", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".txt": "text/plain; charset=utf-8" };
 const HOUR = 3_600_000;
 const BYTES = 7000; // one second of a recording: they are all 56 kbit/s, see voice.js
-/** An address inside the machine or its network is the front door, not a person: behind it stands everybody. */
-const person = (ip) => !/^(?:::1$|::ffff:|f[cd]|fe80:)?(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|$)|^f[cd][0-9a-f]{2}:|^fe80:|^::1$/i.test(ip);
+/** Addresses inside the machine or its network. That is the front door, not a person: behind it stands everybody. */
+const INSIDE = new BlockList();
+for (const [a, n] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.168.0.0", 16]]) INSIDE.addSubnet(a, n, "ipv4");
+for (const [a, n] of [["::", 127], ["fc00::", 7], ["fe80::", 10]]) INSIDE.addSubnet(a, n, "ipv6");
+/** One household: a public IPv4 address, or the first half of an IPv6 one, which a single phone can change every second. Anything else is nobody. */
+export function household(ip) {
+  ip = String(ip ?? "").trim().replace(/^::ffff:(?=\d+\.)/i, ""); const v = isIP(ip); if (!v || INSIDE.check(ip, `ipv${v}`)) return null; if (v === 4) return ip;
+  const [a, b] = ip.split("::").map((x) => x.split(":").filter(Boolean)); return (b ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a).slice(0, 4).map((x) => parseInt(x, 16).toString(16)).join(":");
+}
 
 export function serve({ store, host, clock, perHour = 10, perDay = 30, everybody = 240, unknown = 120, noindex = true }) {
   const seen = new Map(); // who has written how often: a hash of the address, kept in memory only
@@ -22,8 +30,8 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, everybody
   /** The header counts only when the front door brought it. Whoever has no address of their own shares one pocket, and it is never the whole jacket. */
   function tooMany(req) {
     hour = hour.filter((x) => Date.now() - x < HOUR); if (hour.length >= everybody) return true;
-    const peer = String(req.socket.remoteAddress ?? ""), ip = person(peer) ? peer : String(req.headers["fly-client-ip"] ?? ""), known = person(ip);
-    const k = known ? createHash("sha256").update(ip).digest("base64").slice(0, 12) : "unknown", t = Date.now(), list = (seen.get(k) ?? []).filter((x) => t - x < 24 * HOUR);
+    const known = household(req.socket.remoteAddress) ?? household(req.headers["fly-client-ip"]);
+    const k = known ? createHash("sha256").update(known).digest("base64").slice(0, 12) : "unknown", t = Date.now(), list = (seen.get(k) ?? []).filter((x) => t - x < 24 * HOUR);
     if (list.filter((x) => t - x < HOUR).length >= (known ? perHour : unknown) || (known && list.length >= perDay)) return true;
     list.push(t); hour.push(t); seen.set(k, list); if (seen.size > 20_000) seen.clear(); return false;
   }
@@ -45,7 +53,10 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, everybody
     else (async () => { // the bytes with other people's words stay here until midnight, the player waits for them
       if (a < hold.from) await send(a, hold.from - 1, false);
       while (!hold.over() && !res.destroyed) await new Promise((r) => setTimeout(r, 50));
-      if (!res.destroyed) send(Math.max(a, hold.from), b, true);
+      // somebody may have taken a message back in the meantime: then this is not the recording that was asked for any more
+      let same = false; try { const x = statSync(path); same = hold.still() && x.size === s.size && x.mtimeMs === s.mtimeMs; } catch {}
+      if (!same) return res.destroy();
+      send(Math.max(a, hold.from), b, true);
     })();
     return true;
   }
@@ -58,16 +69,17 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, everybody
   }
   const past = (n) => host.left(NIGHT[n - 1]) <= 0;
   /** A recording is given out twelve seconds before it starts, so that every screen can play it at the same moment. */
-  const out = (n) => { const s = store.show(n); return !!s && host.left(NIGHT[n - 1]) <= (s.zero + 12) * 1000; };
+  const out = (n) => { const s = store.show(n); return !!s && host.left(NIGHT[n - 1]) <= ahead(n) * 1000; };
   /** Where the messages start in a recording that is given out before midnight. */
-  const secret = (n) => { const p = store.show(n).parts.find((x) => x.id); return p && !past(n) ? { from: Math.max(0, Math.floor((p.at - 0.4) * BYTES)), over: () => past(n) } : null; };
+  const secret = (n) => { const p = store.show(n).parts.find((x) => x.id); return p && !past(n) ? { from: Math.max(0, Math.floor((p.at - 0.4) * BYTES)), over: () => past(n), still: () => host.whole(n) } : null; };
+  const ahead = (n) => store.show(n).zero + 12;
   const names = (s) => s.parts.filter((p) => p.id).map((p) => store.get(p.id)).filter(Boolean).map((g) => ({ who: g.who, from: g.from, city: g.city }));
 
   async function api(req, res, path) {
     if (path === "/api/now") return json(res, 200, host.state());
     if (path === "/api/shows") return json(res, 200, host.state().shows.filter(past).map((n) => { const s = store.show(n); return { n, city: s.city, hour: s.hour, left: s.left, seconds: s.seconds, zero: s.zero, before: s.before, after: s.after, diary: s.diary, spare: !!s.spare, people: names(s), more: s.more }; }));
     let m = /^\/api\/shows\/(\d{1,2})$/.exec(path);
-    if (m) { const n = +m[1], s = NIGHT[n - 1] && out(n) && store.show(n), held = s && !past(n); return s ? json(res, 200, { ...s, held, parts: s.parts.filter((p) => !p.id || store.get(p.id)).map(({ id, ...p }) => (held && id ? { ...p, text: "" } : p)), sound: `/sound/${s.n}.mp3?${s.rev ?? 0}` }) : json(res, 404, { say: "He hasn’t been there yet." }); }
+    if (m) { const n = +m[1], s = NIGHT[n - 1] && out(n) && store.show(n), held = s && !past(n); return s ? json(res, 200, { ...s, held, parts: s.parts.filter((p) => !p.id || store.get(p.id)).map(({ id, ...p }) => (held && id ? { ...p, text: "" } : p)), sound: `/sound/${s.n}.mp3?${s.rev ?? 0}` }) : NIGHT[n - 1] && store.show(n) ? json(res, 202, { n, wait: Math.ceil(host.left(NIGHT[n - 1]) - ahead(n) * 1000) }) : json(res, 404, { say: "He hasn’t been there yet." }); }
     if (path === "/api/messages" && req.method === "POST") {
       const from = req.headers.origin; if (from && (!URL.canParse(from) || new URL(from).host !== req.headers.host)) return json(res, 403, { say: "That came from another page." });
       let b; try { b = await body(req); } catch { return json(res, 400, { say: "He couldn’t read that. Try again." }); }
