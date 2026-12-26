@@ -96,13 +96,14 @@ export function spare({ m, w }) {
 }
 
 /**
- * Asks, checks, asks again with the reasons, and after three refusals uses the spare lines.
+ * Asks, checks, asks again with the reasons, and after three refusals uses the spare lines. When only the diary was wrong,
+ * the lines he says are kept and the diary gets a plain entry.
  * A model that does not answer has not been refused: while there is `patience` left (milliseconds) he waits and asks again.
  */
 export async function write(show, { ask = gemini, tries = 3, patience = 0, pause = 8000 } = {}) {
   const { m, place, w, guests, diary, earlier = [] } = show, log = [], t0 = Date.now(), after = () => Math.round((Date.now() - t0) / 100) / 10;
   const ctx = { n: m.n, city: m.city, country: place?.country, idea: place?.idea, left: w.left, hour: w.hour, facts: (place?.facts ?? []).map((f) => f.text ?? f), guests, diary: diary.slice(-4) };
-  let why = "", refused = 0;
+  let why = "", refused = 0, spoken = null;
   for (let i = 1; refused < tries; i++) {
     let s; try { s = await ask(`${notes(show)}\n\n${ASK}${why}`); } catch (e) { log.push({ after: after(), bad: [`the model did not answer: ${String(e.message).slice(0, 120)}`] }); 
       if (log.length > 12) log.splice(6, 1); // the first ones and the last ones tell the story
@@ -113,7 +114,9 @@ export async function write(show, { ask = gemini, tries = 3, patience = 0, pause
     for (const g of guests) if ([g.who, g.from].some((x) => x && s.diary?.includes(x))) bad.push("diary: it has a person's name");
     for (const k of ["before", "after", "diary"]) { const twice = repeated(s[k], k === "diary" ? diary : earlier); if (twice) bad.push(`${k}: he already said “${twice}” tonight, say something else`); }
     log.push({ after: after(), before: s.before, said: s.after, bad }); if (!bad.length) return { before: s.before.trim(), after: s.after.trim(), diary: s.diary.trim(), model: s.model, log, spare: false };
+    if (bad.every((b) => b.startsWith("diary: "))) spoken ??= { before: s.before.trim(), after: s.after.trim(), model: s.model };
     refused++; why = `\n\nYour last try was refused by the checker:\n${bad.map((b) => `- ${b}`).join("\n")}\nWrite a new one that fixes this. If a number was refused, write it without any number.`;
   }
+  if (spoken) return { ...spoken, diary: `${m.city}. Went on, came off, nobody asked for the jacket back.`, log, spare: false };
   return { ...spare(show), log, spare: true };
 }

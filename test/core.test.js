@@ -119,3 +119,10 @@ test("a name that ends in a full stop gets no second one, and a message of heart
   for (const t of [said(g), taken(g), said({ ...g, word: "" }), taken({ ...g, from: "" })]) assert.doesNotMatch(t, /\.\./, t);
   assert.match(said(g), /^Sam Jr\. Lee J\. has been/); assert.match(spoken(said(g)), /says: a heart$/); assert.match(spoken(said({ ...g, word: "<3" })), /a heart$/); assert.match(spoken(said({ ...g, word: "miss you <3" })), /miss you\.$/);
 });
+
+test("a diary line that repeats itself does not cost him the lines he says", async () => {
+  const m = NIGHT[30], show = { m, place: { facts: [] }, w: wear(m.at), guests: [], diary: ["Admired the stubborn clocks."], earlier: [] }, line = { before: "Chicago. I left a cuff somewhere and it has not written.", after: "Happy New Year, Chicago. Mind the cuff.", diary: "Admired the stubborn clocks." };
+  const s = await write(show, { ask: async () => ({ ...line }), pause: 1 }); assert.equal(s.spare, false); assert.equal(s.before, line.before); assert.equal(s.log.length, 3); assert.notEqual(s.diary, line.diary);
+  assert.deepEqual(check(s.diary, { n: m.n, city: m.city, left: 900, hour: 20, facts: [], guests: [], diary: [], max: 22 }), []);
+  assert.equal((await write(show, { ask: async () => ({ ...line, before: "Chicago. 77 cuffs." }), pause: 1 })).spare, true);
+});
