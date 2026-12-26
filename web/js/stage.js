@@ -66,9 +66,9 @@ export function stage(first) {
 
   /** The label on the sleeve. */
   function tag(p) {
-    const [x, y] = j.place(p), lx = -34, g = p.guest;
-    $(".guest").style.cssText = `left:${lx}px;top:${y + 26}px`; $(".guest b").textContent = g.from ? `For ${g.who} in ${g.city}` : `${g.who}, ${g.city}`; $(".guest span").textContent = g.from ? `from ${g.from} in ${g.fromCity}` : "on the list";
-    $(".tie path").setAttribute("d", `M${lx} ${y + 26}H${lx + 26}L${x - 5} ${y + 2}`); box.classList.remove("quiet");
+    const [x, y] = j.place(p), lx = -34, ly = y + 92, g = p.guest; // low enough to stay clear of the line under the buttons
+    $(".guest").style.cssText = `left:${lx}px;top:${ly}px`; $(".guest b").textContent = g.from ? `For ${g.who} in ${g.city}` : `${g.who}, ${g.city}`; $(".guest span").textContent = g.from ? `from ${g.from} in ${g.fromCity}` : "on the list";
+    $(".tie path").setAttribute("d", `M${lx} ${ly}H${lx + 22}L${x - 4} ${y + 5}`); box.classList.remove("quiet");
   }
   /** The thread over the night and the two names under it. */
   function thread(g) {
