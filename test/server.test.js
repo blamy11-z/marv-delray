@@ -146,7 +146,7 @@ test("whoever leaves in the middle of a recording takes the open file with him",
 test("a voice service that is away for the whole ten minutes does not stop the countdown", async (t) => {
   let away = false; const voice = async () => { if (away) throw new Error("503"); return wav(); };
   const b = await backstage(t, CHICAGO.at - 4 * 60_000, { voice, line: "Chicago. I left a cuff on the floor and it has not written." }), keep = b.store.path("count");
-  assert.deepEqual(await stock({ keep, speak: voice }), { have: 86, of: 86 });
+  assert.deepEqual(await stock({ keep, speak: voice }), { have: 123, of: 123 });
   const g = (await b.send(DANA)).body; await until(() => b.store.get(g.id).air !== undefined);
   away = true; b.clock.t = CHICAGO.at - 120_000; await b.host.getReady(CHICAGO); // too late to wait for the voice
   b.clock.t = CHICAGO.at - 60_000; await b.host.goOnAir(CHICAGO);
