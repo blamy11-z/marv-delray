@@ -1,0 +1,127 @@
+// The show itself: what he is doing this second, where he has been, where he goes next, and what you left with him.
+import { stand } from "./suit.js";
+import { NIGHT, SEQUINS, START, END, midnightOf } from "./midnights.js";
+import { ask, localTime, modeNow, put, showTime, until } from "./clock.js";
+import { form, forget, mine } from "./ask.js";
+import { loud, player } from "./sound.js";
+
+const $ = (q) => document.querySelector(q), nf = (n) => n.toLocaleString("en-US");
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
+const text = (q, t) => { const e = $(q); if (e.textContent !== t) e.textContent = t; };
+const j = stand($(".suit"), { guests: [], high: 28, spread: 330, sewnIn: 1.6, label: "Marv’s jacket as it looks right now. Every red stone is a message." });
+const main = $("[data-main]"), second = $("[data-second]"), scale = $("[data-scale]");
+const ask4 = form((g) => { if (g.late) return void (location.href = `/m/${g.id}`); stones(++messages); yours(); $("#yours").scrollIntoView({ block: "center" }); });
+
+let messages = 0, state = null, shows = new Map(), full = new Map(), sound = false, sample = null, mode = "", listed = "", asked = 0;
+
+/** One stone for each message. The places follow the golden angle, so they never pile up in one corner. */
+function stones(n) {
+  for (let i = j.kept.length; i < Math.min(n, 90); i++) j.sew(500 + 390 * Math.sqrt(((i * 0.618) % 1) * 0.9 + 0.1) * Math.cos(i * 2.39996), 640 + 380 * Math.sqrt(((i * 0.618) % 1) * 0.9 + 0.1) * Math.sin(i * 2.39996), {});
+  j.redraw();
+}
+for (const m of NIGHT) { const i = document.createElement("i"); i.style.left = `${m.h / 26 * 100}%`; scale.prepend(i); m.el = i; }
+
+/** The appearance that is on right now: from the moment its recording starts until its last word. */
+function onNow() {
+  for (const m of NIGHT) { const s = full.get(m.n); if (!s) continue; const t = s.zero - until(m.at) / 1000; if (t >= 0 && t < s.seconds) return { m, s, t }; }
+  return null;
+}
+const partAt = (s, t) => s.parts.findLast((p) => p.kind !== "count" && p.at <= t + 0.15);
+
+/* one audio element for the whole night: the browser lets it speak after the first press */
+const air = new Audio(); let loaded = 0, fixed = 0;
+function follow(on) {
+  if (!sound || !on) { if (!air.paused && !on) air.pause(); return; }
+  if (loaded !== on.m.n) { loaded = on.m.n; air.src = `/sound/${on.m.n}.mp3`; air.currentTime = on.t; air.play().catch(quiet); return; }
+  if (air.paused && !air.ended && on.t < on.s.seconds - 0.4) { air.currentTime = on.t; air.play().catch(quiet); }
+  if (performance.now() - fixed > 2000 && Math.abs(air.currentTime - on.t) > 0.3) { fixed = performance.now(); air.currentTime = on.t; }
+}
+const quiet = () => { sound = false; loaded = 0; buttons(); };
+
+/** The recording of a rehearsal, for everybody who comes before the night. While it plays, the stage shows that midnight. */
+async function rehearsal() {
+  if (sample) return sample.playing ? sample.stop() : sample.play(0);
+  const d = await ask("/data/midnight.json");
+  sample = player(el("button"), { src: d.sound, at(t, on) { if (on !== was) { was = on; main.textContent = on ? "Stop" : "Hear a rehearsal"; frame(); } } }); sample.show = d; let was = false;
+  sample.play(0);
+}
+
+const IDLE = {
+  before: "He’s in the wardrobe, on a hanger, going over his opening line. Every city on Earth gets its own countdown.",
+  live: "Nothing to say until the next one. A sequin falls every 24.6 seconds. You can watch.",
+  after: "The night is over and all of it is kept below. He’s on a hanger again, and he still takes messages.",
+};
+let act = () => {}, act2 = () => {};
+main.addEventListener("click", () => act()); second.addEventListener("click", () => act2());
+function buttons() {
+  second.hidden = false;
+  if (mode === "before") { main.textContent = sample?.playing ? "Stop" : "Hear a rehearsal"; act = rehearsal; second.textContent = "Leave a message"; act2 = () => ask4.open({ alone: false }); }
+  else if (mode === "live") {
+    main.textContent = sound ? "Turn the sound off" : "Turn the sound on"; second.textContent = "Leave a message"; act2 = () => ask4.open({ alone: false });
+    act = () => { sound = !sound; if (sound) { const on = onNow(); if (on) { loaded = 0; follow(on); } else { air.muted = true; air.src = "/sound/hour-0.mp3"; air.play().then(() => { air.pause(); air.muted = false; loaded = 0; }).catch(() => { air.muted = false; }); } } else air.pause(); buttons(); };
+  } else { main.textContent = "One more, just for me"; act = () => ask4.open({ alone: true }); second.textContent = "Send one to somebody"; act2 = () => ask4.open({ alone: false }); }
+  $("[data-fine]").textContent = mode === "live" ? (sound ? "Leave this page open. He starts by himself, about twenty seconds before each midnight." : "With the sound on you hear every midnight at the same second as everybody else.") : mode === "before" ? `It starts on ${localTime(START)}, your time.` : "He says it in the voice he had at the end. It takes about ten seconds.";
+}
+
+let lit = 0;
+function frame() {
+  const t = showTime(), now = modeNow(), next = NIGHT.find((m) => m.at > t), trial = sample?.playing ? { m: NIGHT[sample.show.n - 1], s: sample.show, t: sample.time } : null, on = trial ?? onNow();
+  if (now !== mode) { mode = now; buttons(); lists(); yours(); }
+  const clock = $("[data-clock]"), city = on ? on.m : next, ms = on ? (on.s.zero - on.t) * 1000 : city ? until(city.at) : 0, after = on && ms <= 0;
+  if (!city) { clock.hidden = true; text("[data-state]", "2027 is everywhere"); text("[data-city]", "He made it to the last one."); }
+  else if (after) { clock.hidden = false; if (clock.dataset.y !== "1") { clock.dataset.y = "1"; clock.replaceChildren(el("span", { textContent: "2027" })); } text("[data-state]", `Midnight ${on.m.n} of 38, ${trial ? "a rehearsal" : "on air"}`); text("[data-city]", on.m.city); }
+  else { clock.hidden = false; clock.dataset.y = ""; put(clock, ms); text("[data-state]", trial ? `Midnight ${city.n} of 38, a rehearsal` : mode === "before" ? "The first midnight" : `Midnight ${city.n} of 38, ${on ? "on air" : "coming up"}`); text("[data-city]", city.city); }
+  const said = on && partAt(on.s, on.t); $("[data-talks]").classList.toggle("now", !!said); text("[data-talks]", said ? (said.kind === "message" ? said.text : `“${said.text}”`) : IDLE[mode]);
+  follow(trial ? null : on);
+  if (on && loud(on.s.peaks, on.t) > 0.16 && performance.now() - lit > 130) { lit = performance.now(); j.talk(0.3 + loud(on.s.peaks, on.t)); }
+  const p = Math.min(1, Math.max(0, ((trial ? trial.m.at : t) - START) / (END - START))), lost = Math.round(p * SEQUINS);
+  scale.style.setProperty("--p", p); if (Math.abs(lost - j.lost) >= 1) { j.set(lost, Math.abs(lost - j.lost) > 40); j.redraw(); }
+  for (const m of NIGHT) m.el.classList.toggle("past", m.at <= (trial ? trial.m.at : t));
+  const key = `${mode}${next?.n ?? 0}${shows.size}`; if (key !== listed) { listed = key; lists(); yours(); }
+}
+
+/** Asks for the next recording as soon as it is given out, and for the list when there is a new one. */
+async function news() {
+  try {
+    state = await ask("/api/now"); if (state.messages > messages) { messages = state.messages; stones(messages); }
+    const next = NIGHT.find((m) => until(m.at) > -60_000), soon = next && until(next.at) < 72_000 && !full.has(next.n);
+    if (state.shows.some((n) => !shows.has(n))) for (const s of await ask("/api/shows")) shows.set(s.n, s);
+    if (soon) await ask(`/api/shows/${next.n}`).then((s) => full.set(next.n, s), () => {});
+    asked = 0;
+  } catch { if (++asked > 3) text("[data-fine]", "The line to him is down. This page keeps trying."); }
+  const next = NIGHT.find((m) => until(m.at) > 0), ms = next ? until(next.at) : 1e9;
+  setTimeout(news, ms < 80_000 ? 2000 : Math.min(15_000, Math.max(2000, ms - 75_000)));
+}
+
+const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}`;
+const rows = new Map();
+function row(s) {
+  if (rows.has(s.n)) return rows.get(s.n);
+  const m = NIGHT[s.n - 1], b = el("button", { className: "play", type: "button" }), bar = el("div", { className: "bar" }), line = el("p", { className: "quote-line", textContent: s.before }), extra = el("p", { className: "people" });
+  if (s.people.length) s.people.forEach((g, i) => extra.append(i ? ", " : "For ", el("b", { textContent: g.who }), ` from ${g.from}`)); if (s.more) extra.append(`${s.people.length ? " and " : ""}${s.more} more by link`); if (extra.childNodes.length) extra.append(".");
+  let parts = null;
+  player(b, { src: `/sound/${s.n}.mp3`, name: `midnight in ${s.city}`, at(t, on) { bar.style.transform = `scaleX(${on ? t / s.seconds : 0})`; parts ??= ask(`/api/shows/${s.n}`).then((d) => (parts = d.parts), () => (parts = [])); const p = on && Array.isArray(parts) && partAt({ parts }, t); const say = p ? p.text : s.before; if (line.textContent !== say) line.textContent = say; } });
+  b.addEventListener("click", () => { if (sound) { sound = false; air.pause(); buttons(); } });
+  const li = el("li", {}, b, el("div", {}, el("h3", { textContent: s.city }), el("small", { textContent: localTime(m.at) })), el("div", { className: "what" }, line, extra.childNodes.length ? extra : null), el("p", { className: "num", textContent: s.left ? `${nf(s.left)} left` : "No sequins" }), bar);
+  rows.set(s.n, li); return li;
+}
+function lists() {
+  if (!mode) return;
+  const t = showTime(), done = [...shows.values()].filter((s) => NIGHT[s.n - 1].at <= t).sort((a, b) => (mode === "after" ? a.n - b.n : b.n - a.n)), ahead = NIGHT.filter((m) => m.at > t), box = $(".nights");
+  box.replaceChildren(...done.map(row)); box.hidden = !done.length;
+  let head = $(".ahead-head"), list = $(".ahead"); if (!list) { box.after((head = el("p", { className: "ahead-head" })), (list = el("ol", { className: "ahead" }))); }
+  head.hidden = list.hidden = !ahead.length; head.textContent = done.length ? "Still to come. Press a city to leave a message there." : "On your clock. Press a city to leave a message there.";
+  list.replaceChildren(...ahead.map((m, i) => { const b = el("button", { type: "button" }, el("span", { textContent: m.city }), el("small", { textContent: localTime(m.at) })); b.addEventListener("click", () => ask4.open({ to: { city: m.city, zone: m.zone }, alone: false })); return el("li", { className: i ? "" : "next" }, b); }));
+  text("[data-list-title]", mode === "after" ? "All 38 midnights, kept" : "All 38 midnights"); text("[data-list-note]", mode === "after" ? "Every countdown the way it went out." : done.length ? `${done.length} behind him, ${ahead.length} to go.` : "Six of them come at half past or a quarter past.");
+}
+function yours() {
+  const list = mine(), box = $(".yours"), t = showTime(); text("[data-yours-note]", list.length ? "Only this browser remembers them." : "");
+  if (!list.length) { const b = el("button", { className: "link", type: "button", textContent: "Leave the first one" }); b.addEventListener("click", () => ask4.open()); return box.replaceChildren(el("li", { className: "empty" }, "Nothing yet. A message you leave shows up here, with its link. ", b)); }
+  box.replaceChildren(...list.map((g) => {
+    const m = midnightOf(g.zone), said = g.late || m.at <= t, copy = el("button", { className: "link", type: "button", textContent: "Copy link" }), back = el("button", { className: "link", type: "button", textContent: "Take it back" }); let sure = false;
+    copy.addEventListener("click", async () => { const url = `${location.origin}/m/${g.id}`; try { await navigator.clipboard.writeText(url); copy.textContent = "Copied"; } catch { copy.textContent = url; } setTimeout(() => (copy.textContent = "Copy link"), 1600); });
+    back.addEventListener("click", async () => { if (!sure) { sure = true; back.textContent = "Yes, for good"; return void setTimeout(() => { sure = false; back.textContent = "Take it back"; }, 5000); } try { await ask(`/api/messages/${g.id}`, { method: "DELETE", headers: { "X-Key": g.key } }); forget(g.id); } catch (e) { if (e.status === 404 || e.status === 403) forget(g.id); else return void (back.textContent = "Try again"); } yours(); });
+    return el("li", {}, el("div", {}, el("b", { textContent: g.from ? `For ${g.who} in ${g.city}` : `For you, ${g.who}, in ${g.city}` }), el("p", { textContent: `${g.word ? `“${g.word}” ` : ""}${said ? "He has said it." : `He says it on ${localTime(m.at)}, your time.`}` })), el("div", { className: "do" }, el("a", { className: "link", href: `/m/${g.id}`, textContent: said ? "Listen" : "Open" }), copy, back));
+  }));
+}
+await news(); frame(); setInterval(() => document.hidden && !sound || frame(), 100); setInterval(yours, 60_000);

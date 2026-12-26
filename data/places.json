@@ -1,0 +1,676 @@
+[
+ {
+  "n": 1,
+  "city": "Kiritimati",
+  "country": "Kiribati",
+  "say": "kee-RISS-mass",
+  "facts": [
+   {
+    "text": "Kiritimati is on UTC plus 14, the furthest forward time zone in the world.",
+    "source": "https://en.wikipedia.org/wiki/Kiritimati",
+    "quote": "Kiritimati is in the world's furthest forward time zone, UTC+14"
+   },
+   {
+    "text": "Kiritimati has a village called London, and an empty one called Paris.",
+    "source": "https://en.wikipedia.org/wiki/Kiritimati",
+    "quote": "London, which are located along the main road on the northern part of the island"
+   }
+  ]
+ },
+ {
+  "n": 2,
+  "city": "Chatham Islands",
+  "country": "New Zealand",
+  "say": "CHAT-um Islands",
+  "facts": [
+   {
+    "text": "The Chatham Islands run 45 minutes ahead of mainland New Zealand.",
+    "source": "https://en.wikipedia.org/wiki/Chatham_Islands",
+    "quote": "The Chatham Islands have their own time zone, which is 45 minutes ahead of mainland New Zealand."
+   },
+   {
+    "text": "The Chatham Islands had only about 630 residents in June 2026.",
+    "source": "https://en.wikipedia.org/wiki/Chatham_Islands",
+    "quote": "The Chatham Islands had a resident population of 630 in June 2026."
+   },
+   {
+    "text": "A point on Pitt Island, in the Chathams, is the first populated spot to see each year's sunrise.",
+    "source": "https://en.wikipedia.org/wiki/Rangiauria",
+    "quote": "Kahuitara Point is the first populated location on Earth to observe a sunrise in each new year"
+   }
+  ]
+ },
+ {
+  "n": 3,
+  "city": "Auckland",
+  "country": "New Zealand",
+  "say": "",
+  "facts": [
+   {
+    "text": "Auckland's Sky Tower hosts fireworks and light shows for New Year's.",
+    "source": "https://en.wikipedia.org/wiki/Sky_Tower_(Auckland)",
+    "quote": "The Sky Tower hosts fireworks displays and light shows at New Year's."
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "city": "Suva",
+  "country": "Fiji",
+  "say": "SOO-vah",
+  "facts": [
+   {
+    "text": "A Fijian New Year custom is splashing water on friends, family and even strangers.",
+    "source": "https://thecoconet.tv/coco-talanoa/entertainment/na-vakatawase-fijis-new-years-traditions",
+    "quote": "involves splashing water on friends, family, and even strangers."
+   },
+   {
+    "text": "In parts of Fiji, people make New Year cannons out of long bamboo.",
+    "source": "https://thecoconet.tv/coco-talanoa/entertainment/na-vakatawase-fijis-new-years-traditions",
+    "quote": "A hole is drilled in one side of the bamboo, and a fuse is inserted to create a makeshift cannon."
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "city": "Sydney",
+  "country": "Australia",
+  "say": "",
+  "facts": [
+   {
+    "text": "Sydney has promoted itself as the New Year's Eve capital of the world.",
+    "source": "https://en.wikipedia.org/wiki/Sydney_New_Year's_Eve",
+    "quote": "the city has promoted itself as being \"the New Year's Eve capital of the world\""
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "city": "Adelaide",
+  "country": "Australia",
+  "say": "",
+  "facts": [
+   {
+    "text": "In summer, Adelaide's clocks sit at an odd half hour: UTC plus 10:30.",
+    "source": "https://en.wikipedia.org/wiki/Time_in_Australia",
+    "quote": "South Australia switches to the Australian Central Daylight Saving Time (ACDT; UTC+10:30)."
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "city": "Brisbane",
+  "country": "Australia",
+  "say": "",
+  "facts": [
+   {
+    "text": "Queensland skips daylight saving, so Brisbane's clocks stay put all year.",
+    "source": "https://en.wikipedia.org/wiki/Time_in_Australia",
+    "quote": "Daylight saving time is not used in Western Australia, the Northern Territory, or Queensland."
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "city": "Darwin",
+  "country": "Australia",
+  "say": "",
+  "facts": [
+   {
+    "text": "New Year's Eve is one of the few days a year when fireworks are permitted in Darwin.",
+    "source": "https://en.wikipedia.org/wiki/Darwin,_Northern_Territory",
+    "quote": "This is the only day of the year, apart from the Chinese New Year and New Year's Eve, that fireworks are permitted."
+   },
+   {
+    "text": "Darwin holds a regatta where people race boats made of beer cans.",
+    "source": "https://en.wikipedia.org/wiki/Darwin,_Northern_Territory",
+    "quote": "contestants race boats made of beer cans."
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "city": "Tokyo",
+  "country": "Japan",
+  "say": "",
+  "facts": [
+   {
+    "text": "Japanese temples ring in the New Year by striking a bell, usually 108 times.",
+    "source": "https://en.wikipedia.org/wiki/Joya_no_Kane",
+    "quote": "Most temples ring the bell 108 times."
+   },
+   {
+    "text": "On New Year's Eve people eat soba noodles; being easy to cut, they let go of hardship.",
+    "source": "https://en.wikipedia.org/wiki/Toshikoshi_soba",
+    "quote": "let go of the year’s hardship because soba noodles are easily cut while eating."
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "city": "Eucla",
+  "country": "Australia",
+  "say": "YOO-kluh",
+  "facts": [
+   {
+    "text": "Eucla uses an unofficial time zone, UTC plus 8:45.",
+    "source": "https://en.wikipedia.org/wiki/UTC%2B08%3A45",
+    "quote": "UTC+08:45 is used as a time in Australia, where it is called the Central Western Time (CWT)."
+   },
+   {
+    "text": "Road signs on the highway tell drivers to adjust their clocks by 45 minutes.",
+    "source": "https://en.wikipedia.org/wiki/UTC%2B08%3A45",
+    "quote": "advise travellers to adjust their clocks by 45 minutes."
+   },
+   {
+    "text": "Eucla had a population of 53 at the 2016 census.",
+    "source": "https://en.wikipedia.org/wiki/Eucla,_Western_Australia",
+    "quote": "At the 2016 Australian census, Eucla had a population of 53."
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "city": "Manila",
+  "country": "Philippines",
+  "say": "",
+  "facts": [
+   {
+    "text": "Filipino New Year's Eve tables often carry a dozen round fruits, symbolising coins.",
+    "source": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/12/31/how-filipinos-welcome-2026-new-year-traditions-you-should-know",
+    "quote": "placing a dozen round fruits on the Media Noche table."
+   },
+   {
+    "text": "Filipino children jump as high as they can at midnight, hoping to grow taller.",
+    "source": "https://gulfnews.com/lifestyle/community/13-quirky-filipino-new-year-traditions-1.1546005499753",
+    "quote": "Children are encouraged to jump as high as they can when the clock hits 12"
+   },
+   {
+    "text": "Polka dots are a popular New Year's Eve outfit, because round shapes mean money.",
+    "source": "https://gulfnews.com/lifestyle/community/13-quirky-filipino-new-year-traditions-1.1546005499753",
+    "quote": "The polka dots epitomise money and fortune."
+   }
+  ]
+ },
+ {
+  "n": 12,
+  "city": "Bangkok",
+  "country": "Thailand",
+  "say": "",
+  "facts": [
+   {
+    "text": "Bangkok's full ceremonial name is listed by Guinness as the world's longest place name.",
+    "source": "https://en.wikipedia.org/wiki/Bangkok",
+    "quote": "The name is listed in Guinness World Records as the world's longest place name at 168 letters."
+   },
+   {
+    "text": "Thailand also has a traditional New Year, Songkran, starting 13 April, famous for water fights.",
+    "source": "https://en.wikipedia.org/wiki/Songkran_(Thailand)",
+    "quote": "The festivities traditionally span three days: 13 April, known as Maha Songkran"
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "city": "Yangon",
+  "country": "Myanmar",
+  "say": "yang-GOHN",
+  "facts": [
+   {
+    "text": "Myanmar's clocks are set on the half hour, at UTC plus 6:30.",
+    "source": "https://en.wikipedia.org/wiki/Yangon",
+    "quote": "Its standard time zone is UTC/GMT +6:30 hours."
+   },
+   {
+    "text": "Myanmar's traditional New Year usually comes in mid-April, as a festival of water.",
+    "source": "https://en.wikipedia.org/wiki/Thingyan",
+    "quote": "also known as the Myanmar New Year, is a festival that usually occurs in the middle of April."
+   },
+   {
+    "text": "A favourite breakfast here is mohinga, a fish soup with rice noodles.",
+    "source": "https://en.wikipedia.org/wiki/Mohinga",
+    "quote": "Mohinga is a fish soup made with rice noodles, typically served as a hearty breakfast."
+   }
+  ]
+ },
+ {
+  "n": 14,
+  "city": "Dhaka",
+  "country": "Bangladesh",
+  "say": "DAH-kah",
+  "facts": [
+   {
+    "text": "Bangladesh also celebrates the Bengali New Year, every 14 April.",
+    "source": "https://en.wikipedia.org/wiki/Dhaka",
+    "quote": "the Bengali New Year, falls annually on 14 April"
+   },
+   {
+    "text": "A popular Bengali New Year dish is rice soaked in water overnight.",
+    "source": "https://en.wikipedia.org/wiki/Pohela_Boishakh",
+    "quote": "rice-based dish prepared by soaking rice, generally leftovers, in water overnight."
+   },
+   {
+    "text": "Dhaka's rickshaw art is recognised by UNESCO as cultural heritage.",
+    "source": "https://en.wikipedia.org/wiki/Dhaka",
+    "quote": "its rickshaw art have been recognized by UNESCO"
+   }
+  ]
+ },
+ {
+  "n": 15,
+  "city": "Kathmandu",
+  "country": "Nepal",
+  "say": "",
+  "facts": [
+   {
+    "text": "Nepal's clocks are set to UTC plus 5:45, a rare 45-minute offset.",
+    "source": "https://en.wikipedia.org/wiki/Time_in_Nepal",
+    "quote": "it is one of only three time zones with a 45-minute offset from UTC."
+   },
+   {
+    "text": "Nepal's time is based on a meridian passing through a mountain peak, Gaurishankar.",
+    "source": "https://en.wikipedia.org/wiki/Time_in_Nepal",
+    "quote": "The standard meridian passes through the peak of Gaurishankar mountain"
+   },
+   {
+    "text": "In 1986 Nepal moved its clocks forward by just 15 minutes.",
+    "source": "https://en.wikipedia.org/wiki/Time_in_Nepal",
+    "quote": "In 1986 Nepal advanced their clocks by 15 minutes"
+   }
+  ]
+ },
+ {
+  "n": 16,
+  "city": "Mumbai",
+  "country": "India",
+  "say": "",
+  "facts": [
+   {
+    "text": "At midnight, local train drivers at Mumbai's CSMT station sound their horns together.",
+    "source": "https://www.freepressjournal.in/mumbai/mumbai-local-trains-welcome-new-year-2026-with-iconic-horn-salute-watch-video",
+    "quote": "motormen blowing their local train horns simultaneously as the clock struck 12 am"
+   },
+   {
+    "text": "India shares one time, UTC plus 5:30, but Mumbai kept its own local time until 1955.",
+    "source": "https://en.wikipedia.org/wiki/Indian_Standard_Time",
+    "quote": "Kolkata and Mumbai retained their own local time (known as Calcutta Time and Bombay Time) until 1948 and 1955, respectively."
+   }
+  ]
+ },
+ {
+  "n": 17,
+  "city": "Karachi",
+  "country": "Pakistan",
+  "say": "",
+  "facts": [
+   {
+    "text": "Crowds in Karachi gather at Seaview beach to welcome the New Year.",
+    "source": "https://tribune.com.pk/story/2585016/city-rings-in-2026-with-grand-celebrations",
+    "quote": "gathered at the popular Seaview beach to mark the occasion."
+   },
+   {
+    "text": "At midnight, revellers in Karachi have danced to drums and traded New Year greetings.",
+    "source": "https://tribune.com.pk/story/2585016/city-rings-in-2026-with-grand-celebrations",
+    "quote": "dancing to the rhythm of drums and exchanging warm New Year greetings."
+   }
+  ]
+ },
+ {
+  "n": 18,
+  "city": "Kabul",
+  "country": "Afghanistan",
+  "say": "KAH-bool",
+  "facts": [
+   {
+    "text": "Afghanistan's clocks are set on the half hour, at UTC plus 4:30.",
+    "source": "https://www.timeanddate.com/time/zones/aft",
+    "quote": "Afghanistan Time (AFT) is 4:30 hours ahead of Coordinated Universal Time (UTC)."
+   },
+   {
+    "text": "A popular Afghan street food is bolani, a stuffed, fried flatbread.",
+    "source": "https://en.wikipedia.org/wiki/Bolani",
+    "quote": "Bolani or bulani is a stuffed flatbread from Afghanistan, fried with a filling."
+   }
+  ]
+ },
+ {
+  "n": 19,
+  "city": "Dubai",
+  "country": "United Arab Emirates",
+  "say": "",
+  "facts": [
+   {
+    "text": "Dubai's New Year fireworks are launched from the Burj Khalifa, the world's tallest building.",
+    "source": "https://en.wikipedia.org/wiki/Burj_Khalifa",
+    "quote": "The event consists of fireworks launched from Burj Khalifa"
+   }
+  ]
+ },
+ {
+  "n": 20,
+  "city": "Tehran",
+  "country": "Iran",
+  "say": "teh-RAHN",
+  "facts": [
+   {
+    "text": "Iran's clocks are set on the half hour, at UTC plus 3:30.",
+    "source": "https://en.wikipedia.org/wiki/Iran_Standard_Time",
+    "quote": "Iran uses a UTC offset UTC+03:30."
+   },
+   {
+    "text": "For their New Year, Iranians set a table with seven items starting with S.",
+    "source": "https://en.wikipedia.org/wiki/Haft-sin",
+    "quote": "an arrangement of seven symbolic items whose names start with the letter"
+   },
+   {
+    "text": "Tehran has ski resorts within a few hours, including one called Tochal.",
+    "source": "https://en.wikipedia.org/wiki/Tehran",
+    "quote": "the most famous being Tochal, Dizin, and Shemshak, all within one to three hours from the city of Tehran."
+   }
+  ]
+ },
+ {
+  "n": 21,
+  "city": "Nairobi",
+  "country": "Kenya",
+  "say": "",
+  "facts": [
+   {
+    "text": "In Swahili timekeeping, the day is counted from sunrise, so 7 am is hour one.",
+    "source": "https://en.wikipedia.org/wiki/Swahili_time",
+    "quote": "The first hour of daylight (7:00 a.m. in the Western system) is saa moja (hour one)."
+   },
+   {
+    "text": "Fireworks light up the Nairobi skyline to welcome the New Year.",
+    "source": "https://www.standardmedia.co.ke/business/amp/national/article/2001508923/fireworks-light-up-city-skies-as-dwellers-desire-brighter-future",
+    "quote": "Spectacular fireworks dazzled the Nairobi city skyline"
+   }
+  ]
+ },
+ {
+  "n": 22,
+  "city": "Cairo",
+  "country": "Egypt",
+  "say": "",
+  "facts": [
+   {
+    "text": "Egyptians mark New Year's Eve with fireworks and evening parties with friends and family.",
+    "source": "https://en.wikipedia.org/wiki/New_Year's_Eve",
+    "quote": "In Egypt, New Year's Eve is celebrated with fireworks and often evening parties with friends and family."
+   },
+   {
+    "text": "Egypt's national dish, koshary, mixes pasta, rice and lentils in one bowl.",
+    "source": "https://en.wikipedia.org/wiki/Koshary",
+    "quote": "mixing pasta, Egyptian fried rice, vermicelli and brown lentils"
+   }
+  ]
+ },
+ {
+  "n": 23,
+  "city": "Paris",
+  "country": "France",
+  "say": "",
+  "facts": [
+   {
+    "text": "In France, New Year's Eve, not Christmas, is the time for kissing under mistletoe.",
+    "source": "https://thegoodlifefrance.com/new-years-eve-in-france/",
+    "quote": "At midnight everyone exchanges bises (kisses) under the mistletoe."
+   },
+   {
+    "text": "At midnight the Eiffel Tower twinkles all over while crowds cheer.",
+    "source": "https://thegoodlifefrance.com/new-years-eve-in-france/",
+    "quote": "At midnight the Eiffel Tower does a celebratory light dance, twinkling all over"
+   },
+   {
+    "text": "The French New Year's Eve feast is called a réveillon, a name linked to staying awake.",
+    "source": "https://en.wikipedia.org/wiki/R%C3%A9veillon",
+    "quote": "Its name descends from the word réveil (meaning \"waking\")"
+   }
+  ]
+ },
+ {
+  "n": 24,
+  "city": "London",
+  "country": "United Kingdom",
+  "say": "",
+  "facts": [
+   {
+    "text": "Big Ben's chimes are broadcast to welcome the New Year across the United Kingdom.",
+    "source": "https://en.wikipedia.org/wiki/Big_Ben",
+    "quote": "radio and television stations airing its chimes to welcome the start of the New Year."
+   },
+   {
+    "text": "In 1962, snow on the hands made Big Ben ring in the New Year nine minutes late.",
+    "source": "https://en.wikipedia.org/wiki/Big_Ben",
+    "quote": "Thus, it chimed-in the 1963 new year nine minutes late."
+   }
+  ]
+ },
+ {
+  "n": 25,
+  "city": "Azores",
+  "country": "Portugal",
+  "say": "",
+  "facts": [
+   {
+    "text": "The Azores run one hour behind mainland Portugal.",
+    "source": "https://en.wikipedia.org/wiki/Time_in_Portugal",
+    "quote": "Continental Portugal and Madeira use UTC+00:00, while the Azores use UTC–01:00."
+   },
+   {
+    "text": "Azores pineapples grow in greenhouses, and each plant takes about two years for one fruit.",
+    "source": "https://azoresgetaways.com/en-ca/destination/azores/islands/sao-miguel/azores-pineapple",
+    "quote": "Each plant gives one fruit after about two years"
+   }
+  ]
+ },
+ {
+  "n": 26,
+  "city": "Nuuk",
+  "country": "Greenland",
+  "say": "NOOK",
+  "facts": [
+   {
+    "text": "Greenlanders get to celebrate New Year twice: once for Denmark, then again at home.",
+    "source": "https://all-things-nordic.com/2023/12/31/new-years-eve-in-greenland/",
+    "quote": "you get to celebrate the New Year twice"
+   },
+   {
+    "text": "In 2023, Greenland moved Nuuk's clocks forward an hour, to UTC minus 2.",
+    "source": "https://en.wikipedia.org/wiki/Time_in_Greenland",
+    "quote": "Greenland moved the time zone forward one hour simultaneously (on 25 March 2023 local time), after that using UTC−02:00 as the standard time."
+   }
+  ]
+ },
+ {
+  "n": 27,
+  "city": "Rio de Janeiro",
+  "country": "Brazil",
+  "say": "",
+  "facts": [
+   {
+    "text": "Brazilians greet the New Year dressed in white and jump seven waves.",
+    "source": "https://www.riotimesonline.com/brazil-news/rio-travel/new-years-eve-traditions-in-brazil/",
+    "quote": "Brazilians greet the New Year dressed in white, jumping seven waves"
+   },
+   {
+    "text": "More than two million people crowd Copacabana's sand to watch the New Year fireworks.",
+    "source": "https://en.wikipedia.org/wiki/Rio_de_Janeiro",
+    "quote": "more than two million revelers crowd onto the sands to watch the fireworks display."
+   }
+  ]
+ },
+ {
+  "n": 28,
+  "city": "St. John's",
+  "country": "Canada",
+  "say": "",
+  "facts": [
+   {
+    "text": "Newfoundland's time zone is offset by a half hour, unique in the Americas.",
+    "source": "https://en.wikipedia.org/wiki/Newfoundland_Time_Zone",
+    "quote": "The Newfoundland Time Zone is the only active time zone with a half-hour offset from UTC in the Americas."
+   }
+  ]
+ },
+ {
+  "n": 29,
+  "city": "Halifax",
+  "country": "Canada",
+  "say": "",
+  "facts": [
+   {
+    "text": "Halifax made the donair, a meat wrap with sweet sauce, its official food.",
+    "source": "https://en.wikipedia.org/wiki/Donair",
+    "quote": "In 2015, Halifax officially recognized the donair as the city's official food."
+   }
+  ]
+ },
+ {
+  "n": 30,
+  "city": "New York",
+  "country": "United States",
+  "say": "",
+  "facts": [
+   {
+    "text": "The first Times Square ball, dropped in 1907, weighed 700 pounds.",
+    "source": "https://en.wikipedia.org/wiki/Times_Square_Ball",
+    "quote": "weighed 700 pounds (320 kg)"
+   },
+   {
+    "text": "At least 3,000 pounds of confetti are dropped in Times Square at midnight.",
+    "source": "https://en.wikipedia.org/wiki/Times_Square_Ball",
+    "quote": "At least 3,000 pounds (1,400 kg) of confetti are dropped in Times Square at midnight"
+   }
+  ]
+ },
+ {
+  "n": 31,
+  "city": "Chicago",
+  "country": "United States",
+  "say": "",
+  "facts": [
+   {
+    "text": "In 1883, Chicago railway managers developed North America's standardised time zones.",
+    "source": "https://en.wikipedia.org/wiki/Chicago",
+    "quote": "they developed the standardized system of North American time zones."
+   }
+  ]
+ },
+ {
+  "n": 32,
+  "city": "Denver",
+  "country": "United States",
+  "say": "",
+  "facts": [
+   {
+    "text": "Denver is nicknamed the Mile High City: its official elevation is exactly one mile.",
+    "source": "https://en.wikipedia.org/wiki/Denver",
+    "quote": "its official elevation is exactly one mile"
+   }
+  ]
+ },
+ {
+  "n": 33,
+  "city": "Los Angeles",
+  "country": "United States",
+  "say": "",
+  "facts": [
+   {
+    "text": "Nearby Pasadena celebrates New Year's Day with the Rose Parade, a parade of flower floats.",
+    "source": "https://en.wikipedia.org/wiki/Rose_Parade",
+    "quote": "an annual parade held mostly along Colorado Boulevard in Pasadena"
+   },
+   {
+    "text": "The Rose Parade avoids Sundays, a rule first meant to spare horses outside church services.",
+    "source": "https://en.wikipedia.org/wiki/Rose_Parade",
+    "quote": "organizers did not wish to disturb horses hitched outside Sunday church services."
+   }
+  ]
+ },
+ {
+  "n": 34,
+  "city": "Anchorage",
+  "country": "United States",
+  "say": "",
+  "facts": [
+   {
+    "text": "Up to 1,000 moose can be in the Anchorage area in winter.",
+    "source": "https://en.wikipedia.org/wiki/Anchorage,_Alaska",
+    "quote": "increasing to as many as 1,000 during the winter."
+   }
+  ]
+ },
+ {
+  "n": 35,
+  "city": "Marquesas",
+  "country": "French Polynesia",
+  "say": "mar-KAY-suss",
+  "facts": [
+   {
+    "text": "The Marquesas run on a half-hour time zone, UTC minus 9:30.",
+    "source": "https://www.timeanddate.com/time/zones/mart",
+    "quote": "Marquesas Time (MART) is 9:30 hours behind Coordinated Universal Time (UTC)."
+   },
+   {
+    "text": "Marquesans traditionally relied heavily on breadfruit.",
+    "source": "https://en.wikipedia.org/wiki/Marquesas_Islands",
+    "quote": "They relied heavily on breadfruit"
+   }
+  ]
+ },
+ {
+  "n": 36,
+  "city": "Honolulu",
+  "country": "United States",
+  "say": "",
+  "facts": [
+   {
+    "text": "In Hawaii, people line up for mochi, a New Year's necessity.",
+    "source": "https://www.hawaiinewsnow.com/2022/01/01/sashimi-mochi-families-get-ready-ring-new-year/",
+    "quote": "people are lining up for another New Year’s necessity — mochi."
+   },
+   {
+    "text": "Hawaii has not changed its clocks for daylight saving since 1945.",
+    "source": "https://en.wikipedia.org/wiki/Hawaii%E2%80%93Aleutian_Time_Zone",
+    "quote": "Hawaii has not observed daylight saving time since September 1945."
+   }
+  ]
+ },
+ {
+  "n": 37,
+  "city": "Pago Pago",
+  "country": "American Samoa",
+  "say": "PAHNG-oh PAHNG-oh",
+  "facts": [
+   {
+    "text": "American Samoa is among the last inhabited places on Earth to reach the New Year.",
+    "source": "https://www.lokmattimes.com/international/american-samoa-niue-island-become-last-inhabited-regions-to-enter-2026",
+    "quote": "American Samoa and Niue Island became the last inhabited regions in the world to welcome the new year"
+   },
+   {
+    "text": "In 2011 neighbouring Samoa jumped the date line, ending up 24 hours ahead of American Samoa.",
+    "source": "https://en.wikipedia.org/wiki/Time_in_American_Samoa",
+    "quote": "Samoa was then 24 hours ahead of American Samoa"
+   }
+  ]
+ },
+ {
+  "n": 38,
+  "city": "Baker Island",
+  "country": "United States",
+  "say": "",
+  "facts": [
+   {
+    "text": "Baker Island is uninhabited, so nobody there is waiting up for midnight.",
+    "source": "https://en.wikipedia.org/wiki/Baker_Island",
+    "quote": "Today, the island remains uninhabited"
+   },
+   {
+    "text": "Baker Island is on UTC minus 12, among the last places to reach the New Year.",
+    "source": "https://en.wikipedia.org/wiki/Baker_Island",
+    "quote": "among the last places on Earth to experience the New Year, operating in the UTC−12:00 time zone"
+   }
+  ]
+ }
+]

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marv Delray</title>
+<meta name="description" content="An AI host with no body and one sequined jacket counts down all 38 New Year’s midnights live. Tell him who you miss, and he’ll say it to them at theirs.">
+<meta property="og:title" content="He hosts every midnight on Earth."><meta property="og:description" content="Tell Marv who you miss. He’ll say it to them at their midnight."><meta property="og:image" content="/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/marv.svg" type="image/svg+xml">
+<meta name="darkreader-lock"><meta name="color-scheme" content="only dark"><meta name="theme-color" content="#090b13"><meta name="ocenka" content="product">
+<link rel="preload" href="/fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/img/mic.webp" as="image">
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/home.css">
+<style>@view-transition{navigation:auto}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div class="first">
+  <header class="top wrap"><a class="brand" href="/"><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 9.6L3.4 4.35C2 3.25 .45 4.35 .6 6.1c.8 3.1.8 8.7 0 11.8-.15 1.75 1.4 2.85 2.8 1.75L8.2 14.4zM15.8 9.6l4.8-5.25c1.4-1.1 2.95 0 2.8 1.75-.8 3.1-.8 8.7 0 11.8.15 1.75-1.4 2.85-2.8 1.75L15.8 14.4z" fill="currentColor"/><circle cx="12" cy="12" r="3.1" fill="var(--gold)"/></svg>Marv Delray</a><nav aria-label="Main"><a href="#night">The night</a><a href="#messages">Messages</a><a href="#works">How he works</a><a href="#limits">Limits</a></nav><a class="btn btn-small" href="/app">Open app</a></header>
+  <main id="main" class="pair wrap">
+    <div class="words">
+      <h1>He hosts every midnight on Earth.</h1>
+      <p class="lead">Marv Delray is an AI with no body and one sequined jacket. On New Year’s Eve he counts down all 38 midnights live. Tell him who you miss, and he’ll say it to them at theirs.</p>
+      <p class="actions"><button class="btn btn-main" type="button" data-sew>Give him a message</button><button class="link" type="button" data-end>See him at hour 26</button></p>
+      <p class="proof"><span data-status>Two first names and two cities. No sign-up, no email.</span></p>
+    </div>
+    <div class="stand quiet"><div class="suit"><svg class="tie" aria-hidden="true"><path/></svg><p class="guest"><b></b><span></span></p></div></div>
+  </main>
+  <div class="night wrap">
+    <div class="scale" role="slider" tabindex="0" aria-label="Hour of the night" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0"><svg class="arc" viewBox="0 0 26 44" preserveAspectRatio="none" aria-hidden="true"><path/></svg><span class="bead"></span><span class="knob"></span></div>
+    <div class="said-row"><p class="says"><b data-n></b><span data-says></span></p><p class="count"><b data-left>3,800</b><span class="wide">of 3,800 </span>sequins left</p></div>
+  </div>
+  <svg class="fly" aria-hidden="true"></svg>
+</div>
+
+<section class="section" id="night"><div class="wrap">
+  <div class="head"><h2>Every midnight costs him a little more.</h2><p class="lead">The first one and the last one are 26 hours apart, and he stays up for all of them. A sequin falls every 24.6 seconds. His voice gets lower, slower and rougher. Here is one line, five times.</p></div>
+  <div class="ages" tabindex="0" role="group" aria-label="Marv at five hours of the night"></div>
+  <p class="quote">“Good evening. I’m Marv Delray. This is the jacket.”</p>
+</div></section>
+
+<section class="section" id="messages"><div class="wrap split">
+  <div><h2>Say it now. They hear it at midnight.</h2><p class="lead">Somebody you love is in another city tonight. Leave them a few words. Marv holds on to them until the year changes where they are.</p>
+    <div class="story" role="group" aria-label="One message, three moments"></div></div>
+  <div class="panel scenes"></div>
+</div></section>
+
+<section class="section" id="works"><div class="wrap">
+  <div class="head"><h2>He writes it ten minutes before.</h2><p class="lead">Nothing is recorded in advance. For every city he reads his notes, writes a new greeting and has it checked. This is one midnight from a rehearsal, as it was logged.</p></div>
+  <ol class="log"></ol>
+  <div class="keys"><div><h3>He runs on one Sprite, and there are no keys on it.</h3><p>A Sprite is a small computer on Fly.io that sleeps between jobs. An automation wakes it up before each midnight. The passwords to the other services stay outside, in Sprites connectors: his code asks the gateway, and the gateway adds the key.</p></div>
+    <figure class="panel code"><figcaption><span>agent/voice.js</span><span>runs on the Sprite</span></figcaption>
+<pre><code><i>// no API key here, and none on the disk</i>
+const base = await gateway(<em>"deepgram"</em>);
+const wav = await fetch(base + "/v1/speak?model=aura-2-arcas-en", {
+	method: "POST",
+	body: JSON.stringify({ text: line }),
+});</code></pre>
+    <ul><li><b>Gemini</b><span>writes what he says, new for every city</span></li><li><b>Deepgram</b><span>gives him a voice, then code wears it down</span></li><li><b>Box</b><span>gets a copy of every midnight, sound and words</span></li></ul></figure></div>
+</div></section>
+
+<section class="section" id="limits"><div class="wrap cannot">
+  <h2>What he can’t do.</h2>
+  <dl>
+    <div><dt>He can’t hear you.</dt><dd>He talks, and he reads what you type. There is no conversation and no microphone on your side.</dd></div>
+    <div><dt>He can’t say everything on the show.</dt><dd>Ten messages are read out at one midnight. Everybody else’s still gets its own recording, and the link plays it.</dd></div>
+    <div><dt>He can’t make things up and get away with it.</dt><dd>Code checks every number and every place name against his notes. After three refusals he uses a line written by a person, and the archive says so.</dd></div>
+    <div><dt>He can’t keep a secret like an envelope does.</dt><dd>Anybody with the link can open it. Take a message back before its midnight and nothing is left of it. After that the link stops working, but what was said on the show was said.</dd></div>
+    <div><dt>He can’t speak anything but English.</dt><dd>He’ll say Søren or Siobhán, and he’ll say it like a man from Atlantic City.</dd></div>
+  </dl>
+</div></section>
+
+<section class="section closing-wrap"><div class="wrap closing">
+  <div class="bare"></div>
+  <div><h2>By morning only the people are left.</h2><p class="lead">Every sequin comes off by hour 26. The red stones are messages, and those are sewn on properly.</p><p class="actions"><button class="btn btn-main" type="button" data-sew>Give him a message</button><a class="link" href="/app">Open the app</a></p></div>
+</div></section>
+
+<footer class="foot"><div class="wrap"><span>Marv Delray, made for Fly.io Hack-mas 2026.</span><nav aria-label="Footer"><a href="/app">The show</a><a href="https://sprites.dev" rel="noopener">Sprites</a><a href="https://www.geonames.org" rel="noopener">Cities: GeoNames, CC BY 4.0</a></nav></div></footer>
+<script type="module" src="/js/home.js"></script>
+</body></html>

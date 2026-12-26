@@ -1,0 +1,75 @@
+# Marv Delray
+
+He hosts every midnight on Earth.
+
+Marv is an AI with no body and one sequined jacket. On New Year's Eve 2026 he counts down all 38 midnights, from Kiritimati to the empty Baker Island, 26 hours in one go. A sequin falls off the jacket every 24.6 seconds. His voice gets lower, slower and rougher. By the end there is nothing left on him except the red stones, and those are people.
+
+A stone is a message. You tell Marv who you miss and in which city. He holds on to your words until the year changes *there*, says them out loud on the show, and the recording stays at a link you can send. "Dana. Sam has been in 2027 for fifteen hours. It's fine so far. Sam says: sorry about the lamp."
+
+Made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
+
+## How one midnight happens
+
+| When | What |
+| --- | --- |
+| 10 minutes before | A Sprites automation wakes the Sprite. Marv reads his notes: the city, one or two sourced facts, how many hours he has been awake, how many sequins are left, his own diary from earlier cities. |
+| a few seconds later | Gemini writes the greeting. `agent/check.js` reads it. A number or a place that is not in the notes, a rude word, or a hint that he is human sends it back with the reason. After three refusals he uses lines a person wrote, and the archive says so. |
+| right after | Deepgram gives him a voice. `agent/wear.js` ages it: lower, slower, more grit, by the hour. |
+| 75 seconds before | The list of messages closes. Every message gets its own recording. Ten go on the show. |
+| about a minute before | One sound file with a known zero is handed to every open page, so all of them say "one" in the same second. |
+| after | He writes a line in his diary, and a copy of the midnight goes to Box. |
+
+What people wrote never reaches the model that writes his jokes. It is read out word for word by code, so a message cannot give him orders and cannot leak early.
+
+## Where the Sprite comes in
+
+- **One Sprite, no keys on it.** `agent/gateway.js` asks `sprite.internal` which connectors this Sprite may use and calls them through the gateway. Gemini writes, Deepgram speaks, Box keeps the copies.
+- **An automation** runs `agent/tick.js` at 5, 20, 35 and 50 minutes past the hour. Every midnight on Earth falls on a quarter hour, so that is always ten minutes before one. The command stays until the midnight is over and lets the Sprite go back to sleep.
+- **A service** runs `agent/server.js`: the site, the messages, the show. It is one process on plain Node, no packages.
+- **The disk** is his memory. Messages, diary and recordings are files, written beside and then renamed, so a restart in the middle of the night loses nothing.
+
+## Run it
+
+You need Node 22 or newer and `ffmpeg`.
+
+```sh
+npm run fonts   # the two display fonts may not be passed on in a repository
+npm test        # 24 tests, with a fake voice and a fake writer
+```
+
+On a laptop there is no gateway, so the same code takes `DEEPGRAM_API_KEY` and `GEMINI_API_KEY` from the environment:
+
+```sh
+MARV_START=2026-12-26T15:00:00Z MARV_SPEED=52 npm start   # the whole night in half an hour
+```
+
+On a Sprite, after adding the Deepgram, Gemini and Box connectors in the Fly.io dashboard:
+
+```sh
+sprite-env service register http --port 8080 --protocol http --restart always -- node agent/server.js
+```
+
+and one automation: `5,20,35,50 * * * *` in UTC that runs `node agent/tick.js`.
+
+## What is where
+
+```
+agent/night.js     the clock of the night        agent/show.js     one midnight, notes to sound file
+agent/script.js    what he is asked to write     agent/host.js     who does what, second by second
+agent/check.js     what he may not say           agent/server.js   the site and the messages
+agent/wear.js      how tired he is               agent/tick.js     what the automation runs
+agent/voice.js     Deepgram and ffmpeg           agent/box.js      copies in Box
+web/js/midnights.js   the 38 moments, one list for the page and the agent
+web/js/suit.js        the jacket: 3,800 sequins, every one of them drawn and lit
+data/places.json      facts about the 38 places, each with its source and a quote
+```
+
+## Limits
+
+He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back before its midnight without a trace; afterwards its link stops working, but what was said on the show was said.
+
+## Sources
+
+Moments of midnight: the IANA time zone database. Cities: [GeoNames](https://www.geonames.org), CC BY 4.0. Facts about places: Wikipedia and local press, linked one by one in `data/places.json`. Fonts: Erode and Switzer by Indian Type Foundry (Fontshare), Geist Mono (OFL).
+
+Code: MIT.

@@ -1,0 +1,6 @@
+node_modules/
+.env*
+state/
+*.log
+web/fonts/*
+!web/fonts/README.md

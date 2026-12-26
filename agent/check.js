@@ -1,0 +1,53 @@
+// The model writes the jokes. This file decides whether they may go on air.
+import { NIGHT, SEQUINS, HOURS, midnightOf } from "./night.js";
+import { numbers } from "./numbers.js";
+
+const RUDE = /\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick(?:s|head)?|cock|pussy|asshole|bastard|whore|slut|nigg\w*|fag\w*|retard\w*|rape\w*|nazi\w*|hitler|suicide|kill (?:your|my|him|her|them)\w*)\b/i;
+const HUMAN = /\b(i am|i'm|i’m|as) (?:just )?(?:a |an )?(?:real |actual |living )?(?:human|person|man|guy)\b|\bnot an? (?:ai|robot|machine)\b/i;
+const STAGE = /[[\]{}<>*_#]|https?:|www\./i;
+const EMOJI = /\p{Extended_Pictographic}/u;
+const wordsOf = (s) => s.split(/\s+/).filter(Boolean).length;
+const PLACES = [...new Set([...NIGHT.map((m) => m.city), "Moscow", "Berlin", "Madrid", "Rome", "Lisbon", "Toronto", "Vancouver", "Seattle", "Boston", "Miami", "Atlanta", "Dallas", "Houston", "Phoenix", "Las Vegas", "Vegas", "Hawaii", "Alaska", "Japan", "China", "Beijing", "Shanghai", "Hong Kong", "Singapore", "Korea", "Seoul", "India", "Delhi", "Pakistan", "Nepal", "Bangladesh", "Thailand", "Myanmar", "Philippines", "Australia", "New Zealand", "Fiji", "Kiribati", "Samoa", "Afghanistan", "Iran", "Egypt", "Kenya", "France", "England", "Britain", "Ireland", "Scotland", "Portugal", "Spain", "Germany", "Italy", "Greenland", "Brazil", "Canada", "Mexico", "Africa", "Europe", "Asia", "America", "Newfoundland", "Nova Scotia", "Tahiti", "Polynesia"])];
+
+/**
+ * @param text what he wants to say
+ * @param ctx  { n, city, country, left, hour, facts:[text], guests:[{who,from,word}], diary:[text], max, needCity }
+ * @returns a list of reasons why not. Empty means it may go on air.
+ */
+export function check(text, ctx) {
+  const bad = [], t = (text ?? "").trim(); if (!t) return ["it is empty"];
+  const max = ctx.max ?? 60; if (wordsOf(t) > max) bad.push(`it is ${wordsOf(t)} words long, the limit is ${max}`);
+  if (RUDE.test(t)) bad.push("it has a rude word"); if (HUMAN.test(t)) bad.push("it says or hints that he is human, he is an AI and never hides it");
+  if (STAGE.test(t)) bad.push("it has stage directions, markup or a link, write only the words he says"); if (EMOJI.test(t)) bad.push("it has an emoji");
+  if (/\d{1,2}:\d{2}/.test(t)) bad.push("it says a clock time, the screen shows the time, he does not");
+  if (ctx.needCity && !t.includes(ctx.city)) bad.push(`it never says ${ctx.city}`);
+  if (ctx.needWish && !/happy new year/i.test(t)) bad.push("it never says Happy New Year");
+  if (/\bjacket (?:is )?(?:still )?(?:hold|behav|stay|remain)/i.test(t)) bad.push("nothing happens in it, the jacket only holds or behaves");
+  const known = [ctx.city, ctx.country ?? "", ...(ctx.facts ?? []), ...(ctx.diary ?? [])].join(" ");
+  for (const p of PLACES) if (new RegExp(`\\b${p.replace(".", "\\.")}\\b`).test(t) && !known.includes(p)) bad.push(`it names ${p}, which is not in the notes`);
+  const ok = new Set([ctx.n, ctx.n - 1, NIGHT.length - ctx.n, NIGHT.length - ctx.n + 1, NIGHT.length, HOURS, Math.floor(ctx.hour), Math.round(ctx.hour), Math.ceil(ctx.hour), Math.round(HOURS - ctx.hour), ctx.left, SEQUINS, SEQUINS - ctx.left, 2026, 2027, (ctx.guests ?? []).length, ...[...(ctx.facts ?? []), ...(ctx.diary ?? []), ...(ctx.guests ?? []).map((g) => g.word ?? "")].flatMap(numbers)]);
+  const near = (v) => [ctx.left, SEQUINS - ctx.left].some((x) => v >= 100 && v % 100 === 0 && Math.abs(x - v) < 100); // "about a thousand sequins"
+  for (const v of numbers(t)) if (!ok.has(v) && !near(v)) bad.push(`it says the number ${v}, which is not in the notes`);
+  return [...new Set(bad)];
+}
+
+const tidy = (v) => String(v ?? "").normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim();
+const NAME = /^[\p{L}\p{M}][\p{L}\p{M}'’. -]*$/u;
+const CONTACT = /https?:|www\.|@|\.(com|net|org|io|xyz|gg|me)\b|\d[\d ().-]{5,}\d|[<>{}[\]\\]/i;
+
+/**
+ * People write the names and the words themselves. All of it is read aloud, so all of it passes here first.
+ * An empty `from` means the message is for the person who wrote it.
+ */
+export function checkMessage(input) {
+  const g = Object.fromEntries(["who", "city", "zone", "from", "fromCity", "fromZone", "word"].map((k) => [k, tidy(input?.[k])]));
+  if (!g.who) return { error: "He needs a name to say." };
+  for (const n of [g.who, g.from]) if (n && (n.length > 24 || !NAME.test(n))) return { error: "Only letters in a name, up to 24 of them." };
+  for (const c of g.from ? [g.city, g.fromCity] : [g.city]) if (!c || c.length > 60 || CONTACT.test(c) || !/^[\p{L}\p{M}\d]/u.test(c)) return { error: "That city has signs he can’t read." };
+  if (!midnightOf(g.zone) || (g.from && !midnightOf(g.fromZone))) return { error: "He doesn’t know when midnight gets to that city." };
+  if ([...g.word].length > 120) return { error: "Keep it to 120 letters. He has 38 of these to do." };
+  if (CONTACT.test(`${g.who} ${g.from} ${g.word}`)) return { error: "No links, emails or phone numbers, please." };
+  if (RUDE.test(`${g.who} ${g.from} ${g.city} ${g.fromCity} ${g.word}`)) return { error: "He won’t read that one out." };
+  if (!g.from) Object.assign(g, { fromCity: "", fromZone: "", word: "" });
+  return { message: { ...g, quiet: !!input?.quiet && !!g.from } };
+}

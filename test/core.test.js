@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { NIGHT, START, END, HOURS, SEQUINS, EVERY, clock, fallen, last, midnightOf, mode, newYearIn, next } from "../agent/night.js";
+import { STAGES, filters, wear } from "../agent/wear.js";
+import { numbers } from "../agent/numbers.js";
+import { check, checkMessage } from "../agent/check.js";
+
+test("there are exactly 38 different midnights, 26 hours from first to last", () => {
+  assert.equal(NIGHT.length, 38); assert.equal(new Set(NIGHT.map((m) => m.at)).size, 38); assert.equal(HOURS, 26);
+  assert.equal(NIGHT[0].city, "Kiritimati"); assert.equal(NIGHT[29].city, "New York"); assert.equal(NIGHT[37].city, "Baker Island");
+  for (let i = 1; i < 38; i++) assert.ok(NIGHT[i].at > NIGHT[i - 1].at);
+});
+test("every midnight is the real start of 2027 in its own zone", () => { for (const m of NIGHT) assert.equal(newYearIn(m.zone), m.at, m.city); });
+test("no zone on Earth is missing: every IANA zone lands on one of the 38", () => {
+  const seen = new Set();
+  for (const z of Intl.supportedValuesOf("timeZone")) { const m = midnightOf(z); assert.ok(m, z); seen.add(m.n); }
+  assert.equal(seen.size, 37); // the 38th is Baker Island, where nobody lives and which has no zone name of its own
+});
+test("a visitor's zone finds the visitor's midnight, nonsense finds nothing", () => { assert.equal(midnightOf("America/Detroit").city, "New York"); assert.equal(midnightOf("America/Phoenix").city, "Denver"); assert.equal(midnightOf("Mars/Olympus"), null); });
+test("one sequin falls every 24.6 seconds and none is left at the end", () => { assert.equal(Math.round(EVERY / 100) / 10, 24.6); assert.equal(fallen(START - 5), 0); assert.equal(fallen(END), SEQUINS); assert.equal(fallen(END + 9e9), SEQUINS); });
+test("next, last and mode at the edges", () => { assert.equal(next(START - 1).n, 1); assert.equal(next(START).n, 2); assert.equal(last(START).n, 1); assert.equal(last(START - 1), null); assert.equal(next(END), null); assert.equal(mode(START - 1), "before"); assert.equal(mode(START), "live"); assert.equal(mode(END + 11 * 60_000), "after"); });
+test("a rehearsal runs the same night faster and maps back to real time", () => {
+  let now = Date.parse("2026-12-29T18:00:00Z"); const c = clock({ start: "2026-12-29T18:00:00Z", speed: 39, now: () => now });
+  assert.equal(c.now(), START); now += 40 * 60_000; assert.equal(c.now(), END); assert.equal(c.real(END), now); assert.throws(() => clock({ start: "soon" }));
+});
+test("he only gets more tired", () => { let p = wear(START); assert.equal(p.left, 3800); for (const m of NIGHT.slice(1)) { const w = wear(m.at); assert.ok(w.left < p.left && w.voice.tempo < p.voice.tempo && w.voice.semitones < p.voice.semitones && STAGES.indexOf(w.stage) >= STAGES.indexOf(p.stage)); p = w; } assert.equal(p.left, 0); assert.equal(p.stage.name, "lining"); assert.match(filters(p.voice), /atempo=0\.\d+|atempo=1/); });
+test("numbers are read in digits and in words", () => {
+  assert.deepEqual(numbers("my thirtieth midnight, 1,023 sequins and thirty-eight cities"), [1023, 30, 38]);
+  assert.deepEqual(numbers("one thousand and twenty-three left"), [1023]); assert.deepEqual(numbers("three thousand eight hundred"), [3800]);
+  assert.deepEqual(numbers("in eighteen eighty-three, and in twenty twenty-seven"), [1883, 2027]); assert.deepEqual(numbers("two million people, 3 thousand hats"), [3000, 2000000]); assert.deepEqual(numbers("give me one second, no one saw"), []); assert.deepEqual(numbers("twenty seconds, forty-five minutes"), [20, 45]); assert.deepEqual(numbers("five, four, three"), [5, 4, 3]);
+});
+const ctx = { n: 30, city: "New York", country: "United States", left: 1023, hour: 19, facts: ["The ball in Times Square weighs 11,875 pounds."], guests: [{ who: "Priya", from: "Ann", word: "Run 5 miles" }], diary: ["Lost a sleeve somewhere over Paris."], needCity: true };
+test("a true line goes on air", () => { for (const s of ["New York, hello. This is my thirtieth midnight tonight. I have a thousand sequins and Priya.", "New York! Nineteen hours awake, eight cities to go. Somewhere over Paris I lost a sleeve."]) assert.deepEqual(check(s, ctx), []); });
+test("invented numbers, places, humans and stage directions do not", () => {
+  assert.match(check("New York, there are 9 million of you.", ctx).join(), /number 9000000/); assert.match(check("New York, London sends its love.", ctx).join(), /names London/);
+  assert.match(check("New York, I'm a real person, trust me.", ctx).join(), /human/); assert.match(check("[laughs] New York!", ctx).join(), /stage/); assert.match(check("Hello, everyone.", ctx).join(), /never says New York/);
+  assert.match(check("New York, it is 11:58.", ctx).join(), /clock/); assert.equal(check("", ctx)[0], "it is empty"); assert.match(check("New York " + "la ".repeat(80), ctx).join(), /words long/);
+});
+const NY = { city: "New York", zone: "America/New_York" }, SAM = { from: "Sam", fromCity: "Tokyo", fromZone: "Asia/Tokyo" };
+test("messages are cleaned or refused", () => {
+  assert.deepEqual(checkMessage({ who: "  Mary  Ann ", city: "St. John's", zone: "America/St_Johns", ...SAM, word: "Call me\non Sunday", quiet: 1 }).message, { who: "Mary Ann", city: "St. John's", zone: "America/St_Johns", ...SAM, word: "Call me on Sunday", quiet: true });
+  assert.ok(checkMessage({ who: "José", ...NY }).message); assert.equal(checkMessage({ who: "José", ...NY, word: "hi" }).message.word, "");
+  for (const g of [{ who: "" }, { who: "x".repeat(25) }, { who: "Bob<script>" }, { who: "Al", zone: "Mars/X" }, { who: "Al", ...SAM, fromZone: "" }, { who: "Al", ...SAM, word: "visit www.spam.com" }, { who: "Al", ...SAM, word: "call 555 123 4567" }, { who: "Al", ...SAM, word: "fuck it" }, { who: "Al", ...SAM, word: "a".repeat(121) }]) assert.ok(checkMessage({ ...NY, ...g }).error, JSON.stringify(g));
+  assert.ok(checkMessage({ ...NY, who: "Al", ...SAM, word: "See you January 3 at 10" }).message);
+});
