@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { NIGHT, START, END, HOURS, SEQUINS, EVERY, clock, fallen, last, midnightOf, mode, newYearIn, next } from "../agent/night.js";
 import { spare, write } from "../agent/script.js";
 import { breaths } from "../agent/voice.js";
@@ -130,4 +131,17 @@ test("a diary line that repeats itself does not cost him the lines he says", asy
 test("he does not say the same sentence before midnight and after it", async () => {
   const m = NIGHT[32], asked = [], kind = "I never figured show business had that kind of kindness in it.", ask = async (q) => (asked.push(q), { before: `Los Angeles, hello. The horses get a day off. ${kind}`, after: asked.length > 1 ? "Happy New Year, Los Angeles. Ask the horses." : `Happy New Year, Los Angeles. ${kind}`, diary: "Los Angeles was kind to the horses." });
   const s = await write({ m, place: { facts: [] }, w: wear(m.at), guests: [], diary: [], earlier: [] }, { ask, pause: 1 }); assert.equal(s.after, "Happy New Year, Los Angeles. Ask the horses."); assert.match(s.log[0].bad.join(), /after: he already said/);
+});
+
+test("he is not talked into insults from other languages, and says so when he cannot read an alphabet", () => {
+  const g = (word, more = {}) => checkMessage({ who: "Dana", city: "Chicago", zone: "America/Chicago", from: "Sam", fromCity: "Tokyo", fromZone: "Asia/Tokyo", word, ...more });
+  for (const w of ["you pidoras", "ty pidvoras", "suka", "Blyat, call me", "eres un cabrón", "Putain!", "Arschloch", "vaffanculo", "f*ck off", "sh1t year", "go fuck1ng home", "b*tch"]) assert.match(g(w).error ?? "it went through", /won’t read/, w);
+  for (const w of ["δικός σου", "明けましておめでとう"]) assert.match(g(w).error ?? "it went through", /alphabet/, w);
+  assert.match(g("Hi.", { who: "Δάνα" }).error, /alphabet/); assert.match(g("Hi.", { from: "美咲" }).error, /alphabet/); assert.match(g("Hi.", { quiet: true, who: "Δάνα" }).error, /alphabet/);
+  for (const w of ["Sorry about the lamp. Call me when you’re up.", "I love you <3", "Zoë, José and Łukasz say hi.", "¡Feliz año!", "See you in 2027! 🎉", "Computers are hard. Reputation is harder.", "Pass the pizza, Peter."]) assert.equal(g(w).error, undefined, w);
+  for (const who of ["Siobhán", "Søren", "Nguyễn", "Hui", "Huy", "Dick", "Pedro", "Isolde"]) assert.equal(g("Hi.", { who }).error, undefined, who);
+});
+test("every city people can pick gets past the checks", () => {
+  const d = JSON.parse(readFileSync(new URL("../web/data/cities.json", import.meta.url), "utf8")); assert.ok(d.cities.length > 7000);
+  const no = d.cities.filter(([, , , z]) => midnightOf(d.zones[z])).map(([city, , , z]) => [city, checkMessage({ who: "Dana", city, zone: d.zones[z], from: "", word: "" }).error]).filter(([, e]) => e); assert.deepEqual(no, []);
 });

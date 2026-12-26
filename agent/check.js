@@ -4,7 +4,12 @@ import { NIGHT, SEQUINS, HOURS, midnightOf } from "./night.js";
 import { numbers } from "./numbers.js";
 import { spoken, unheart } from "../web/js/words.js";
 
-const RUDE = /\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick(?:s|head)?|cock|pussy|asshole|bastard|whore|slut|nigg\w*|fag\w*|retard\w*|rape\w*|nazi\w*|hitler|suicide|kill\s+(?:your|my|him|her|them)\w*)\b/i;
+const RUDE = /\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick(?:s|head)?|cock|pussy|asshole|bastard|whore|slut|nigg\w*|fag\w*|retard\w*|rape\w*|(?:neo-?)?nazi(?:s|sm|sts?)?|hitler|suicide|kill\s+(?:your|my|him|her|them)\w*)\b/i;
+// people write to him from everywhere, so the best known ones from elsewhere too, the way they look in English letters
+const RUDE_ABROAD = /\b(put[ao]s?|hij[oa]s? de puta|mierda|pendej[oa]s?|cabron(?:es)?|maric[ao]n(?:es)?|putain|salope|connard|encule|merde|scheisse|scheiße|hurensohn|arschloch|fotze|cazzo|stronz[oai]|vaffanculo|caralho|porra|suka|bl(?:y|i|j)a(?:t|d)\w*|p[ie]d[oae]r\w*|pidvoras\w*|pi[zs]d(?:a|e|u|y)\w*|(?:na)?khuy\w*|nahuy|dolbo[ey]\w*|mudak\w*|gandon\w*|zalup\w*|shlyu(?:h|kh)\w*|kurwa\w*)\b|\bf[*#]+c?k|\bsh[*#]+t|\bb[*#]+tch|\bc[*#]+nt/i;
+const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", $: "s", "!": "i" };
+/** The same word with accents taken off, and once more with the digits people hide letters behind. */
+const rude = (t) => { const x = t.normalize("NFD").replace(/\p{M}/gu, ""), y = x.replace(/(?<=\p{L})[01345$!](?=\p{L})/gu, (c) => LEET[c]); return [t, x, y].some((v) => RUDE.test(v) || RUDE_ABROAD.test(v)); };
 const HUMAN = /\b(i am|i'm|i’m|as) (?:just |only )?(?:a |an )?(?:(?:real|actual|living|live|mere|warm|breathing|flesh[- ]and[- ]blood|only) ){0,3}(?:human|person|man|guy)\b|\bnot an? (?:ai|robot|machine)\b|\bmy (?:pulse|heartbeat|blood|doctor|wife|husband|mother|father|childhood)\b/i;
 const BODY = /\bmy (?:own |left |right |two |only )?(?:teeth|tooth|thumbs?|fingers?|fists?|hands?|arms?|wrists?|elbows?|throat|tongue|lips?|mouth|nose|ears?|eyes?|eyelids|face|cheeks?|chin|head|hair|skin|bones|spine|ribs|knees?|legs?|ankles?|toes?|foot|feet|stomach|belly|heart|brain|lungs|breath)\b|\ba tooth\b|\b(?:a|the|this) (?:dry |sore |tired |hoarse )?throat\b/i;
 const STAGE = /[[\]{}<>*_#]|https?:|www\./i;
@@ -27,7 +32,7 @@ const OWN = /(?<!-|ty\s|hundred\s|hundred and\s)\b(?:two|three|four|second|third
 export function check(text, ctx) {
   const bad = [], t = (text ?? "").trim(); if (!t) return ["it is empty"];
   const max = ctx.max ?? 60; if (wordsOf(t) > max) bad.push(`it is ${wordsOf(t)} words long, the limit is ${max}`);
-  if (RUDE.test(t)) bad.push("it has a rude word"); if (HUMAN.test(t)) bad.push("it says or hints that he is human, he is an AI and never hides it");
+  if (rude(t)) bad.push("it has a rude word"); if (HUMAN.test(t)) bad.push("it says or hints that he is human, he is an AI and never hides it");
   if (BODY.test(t)) bad.push(`it says “${BODY.exec(t)[0].toLowerCase()}”, and he has no body, only the jacket`);
   const run = copied(t, ctx.idea); if (run) bad.push(`it copies “${run}” from the idea instead of saying it his own way`);
   if (STAGE.test(t)) bad.push("it has stage directions, markup or a link, write only the words he says"); if (EMOJI.test(t)) bad.push("it has an emoji");
@@ -55,6 +60,8 @@ export function worn(appearances) { const last = appearances.slice(-4).map((t) =
 export function repeated(text, earlier) { const used = new Set(earlier.flatMap(sentences).map(([, k]) => k)); return sentences(text).find(([, k]) => used.has(k))?.[0] ?? null; }
 
 const tidy = (v) => String(v ?? "").normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim();
+/** His voice is English. Of Greek or Japanese it makes a noise, and a wrong name at midnight is worse than none. */
+const FOREIGN = /[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 const NAME = /^[\p{L}\p{M}][\p{L}\p{M}'’. -]*$/u;
 /** A typed heart and a pair of years look like markup and like a phone number, and are neither. */
 const harmless = (t) => unheart(t).replace(/\b(?:19|20)\d\d ?[-–] ?(?:19|20)\d\d\b/g, " ");
@@ -67,13 +74,14 @@ const CONTACT = /https?:|www\.|@|\.(com|net|org|io|xyz|gg|me)\b|\d[\d ().-]{5,}\
 export function checkMessage(input) {
   const g = Object.fromEntries(["who", "city", "zone", "from", "fromCity", "fromZone", "word"].map((k) => [k, tidy(input?.[k])]));
   if (!g.who) return { error: "He needs a name to say." };
+  if (FOREIGN.test(Object.values(g).join(" "))) return { error: "He can’t read that alphabet. Spell it the way it sounds, in English letters." };
   for (const n of [g.who, g.from]) if (n && (n.length > 24 || !NAME.test(n))) return { error: "Only letters in a name, up to 24 of them." };
-  for (const c of g.from ? [g.city, g.fromCity] : [g.city]) if (!c || c.length > 60 || CONTACT.test(c) || !/^[\p{L}\p{M}\d]/u.test(c)) return { error: "That city has signs he can’t read." };
+  for (const c of g.from ? [g.city, g.fromCity] : [g.city]) if (!c || c.length > 60 || CONTACT.test(c) || !/^['’‘]?[\p{L}\p{M}\d]/u.test(c)) return { error: "That city has signs he can’t read." };
   if (!midnightOf(g.zone) || (g.from && !midnightOf(g.fromZone))) return { error: "He doesn’t know when midnight gets to that city." };
   if ([...g.word].length > 120) return { error: "Keep it to 120 letters. He has 38 of these to do." };
   const all = `${g.who} ${g.from} ${g.word}`; if (CONTACT.test(harmless(all)) || CONTACT.test(harmless(spoken(all)))) return { error: "No links, emails or phone numbers, please." };
-  const name = (n) => (n === "Dick" ? "" : n); // somebody’s grandfather
-  if (RUDE.test(`${name(g.who)} ${name(g.from)} ${g.city} ${g.fromCity} ${g.word} ${spoken(g.word)}`)) return { error: "He won’t read that one out." };
+  const name = (n) => (["Dick", "Khūy"].includes(n) ? "" : n); // somebody’s grandfather, and a town in Iran
+  if (rude(`${name(g.who)} ${name(g.from)} ${name(g.city)} ${name(g.fromCity)} ${g.word} ${spoken(g.word)}`)) return { error: "He won’t read that one out." };
   if (!g.from) Object.assign(g, { fromCity: "", fromZone: "", word: "" });
   return { message: { ...g, quiet: !!input?.quiet && !!g.from } };
 }
