@@ -6,12 +6,12 @@ import { call } from "./gateway.js";
 import { NIGHT } from "./night.js";
 import { ffmpeg } from "./voice.js";
 
-const FOLDER = "Marv Delray, New Year 2027";
+const FOLDER = process.env.MARV_BOX_FOLDER ?? "Marv Delray, New Year 2027"; // a rehearsal gets a folder of its own
 /** The name of a midnight in the folder: "31 Chicago". */
 export const title = (n) => `${String(n).padStart(2, "0")} ${NIGHT[n - 1].city.replace(/[\\/:*?"<>|]/g, "")}`;
 const own = (s) => s.parts.filter((p) => p.kind === "before" || p.kind === "after");
 /** What he said there, to read. */
-export const sheet = (s) => [`${s.city}, midnight ${s.n} of 38`, `Hour ${Math.floor(s.hour)}. ${s.left.toLocaleString("en-US")} of 3,800 sequins left.`, "", ...own(s).map((p) => p.text), "", `Diary: ${s.diary}`, s.spare ? "The writer was refused three times here, so these lines were written by a person in advance." : `Written by ${s.model}.`].join("\r\n");
+export const sheet = (s) => [`${s.city}, midnight ${s.n} of 38`, `Hour ${Math.floor(s.hour)}. ${s.left.toLocaleString("en-US")} of 3,800 sequins left.`, "", ...own(s).map((p) => p.text), "", `Diary: ${s.diary}`, s.spare ? "Spare lines, written in advance: here the writer was refused three times, or silent." : `Written by ${s.model}.`].join("\r\n");
 /** The recording up to the end of his own words. */
 export const sound = (s, mp3) => { const last = own(s).at(-1); return ffmpeg(["-f", "mp3", "-i", "pipe:0", "-t", String(last.at + last.for + 0.6), "-b:a", "56k", "-f", "mp3", "pipe:1"], mp3); };
 

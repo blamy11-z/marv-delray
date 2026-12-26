@@ -4,7 +4,7 @@ He hosts every midnight on Earth.
 
 Marv is an AI with no body and one sequined jacket. On New Year's Eve 2026 he counts down all 38 midnights, from Kiritimati to the empty Baker Island, 26 hours in one go. A sequin falls off the jacket every 24.6 seconds. His voice gets lower, slower and rougher. By the end there is nothing left on him except the red stones, and those are people.
 
-A stone is a message. You tell Marv who you miss and in which city. He holds on to your words until the year changes *there*, says them out loud on the show, and the recording stays at a link you can send. "Dana. Sam has been in 2027 for fifteen hours. It's fine so far. Sam says: sorry about the lamp."
+A stone is a message. You tell Marv who you miss and in which city. He holds on to your words until the year changes *there*, says them then, on the show if there is room, and the recording stays at a link you can send. "Dana. Sam has been in 2027 for fifteen hours. It's fine so far. Sam says: sorry about the lamp."
 
 Made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
 
@@ -12,11 +12,11 @@ Made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
 
 | When | What |
 | --- | --- |
-| 10 minutes before | A Sprites automation wakes the Sprite. Marv reads his notes: the city, one or two sourced facts, how many hours he has been awake, how many sequins are left, his own diary from earlier cities. |
-| a few seconds later | Gemini writes the greeting. `agent/check.js` reads it. A number or a place that is not in the notes, a rude word, or a hint that he is human sends it back with the reason. After three refusals he uses lines a person wrote, and the archive says so. |
+| 10 minutes before | A Sprites automation wakes the Sprite. Marv reads his notes: the city, up to three sourced facts, how many hours he has been awake, how many sequins are left, his own diary from earlier cities. |
+| a few seconds later | Gemini writes the greeting. `agent/check.js` reads it. A number, a country, a state or a big city that is not in the notes, a rude word, or a hint that he is human sends it back with the reason. After three refusals, or when the model stays silent, he uses spare lines written in advance, and the archive says so. |
 | right after | Deepgram gives him a voice. `agent/wear.js` ages it: lower, slower, more grit, by the hour. |
 | 75 seconds before | The list of messages closes. Every message gets its own recording. Ten go on the show. |
-| about a minute before | One sound file with a known zero is handed to every open page, so all of them say "one" in the same second. |
+| about 40 seconds before | One sound file with a known zero is handed to every open page, so all of them say "one" in the same second. The text of the messages follows at zero. |
 | after | He writes a line in his diary, and a copy of the midnight, without the messages, goes to Box. |
 
 What people wrote never reaches the model that writes his jokes. It is read out word for word by code, so a message cannot give him orders and cannot leak early. A second, separate question to Gemini decides whether a message may go on the show. Only a clear yes does it; without an answer the link still plays it.

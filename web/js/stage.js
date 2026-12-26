@@ -116,7 +116,7 @@ export function stage(first) {
   const hand = (v) => { scene++; if (!out.classList.contains("off")) hush(); at(v); settle(); }, from = (e) => { const r = scale.getBoundingClientRect(); hand((e.clientX - r.left) / r.width * 26); };
   scale.addEventListener("pointerdown", (e) => { scale.setPointerCapture(e.pointerId); from(e); }); scale.addEventListener("pointermove", (e) => { if (e.buttons) from(e); });
   scale.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -99, End: 99 }[e.key]; if (d) { e.preventDefault(); hand(h + d); } });
-  endButton.addEventListener("click", async () => { const end = h < 25.9; endButton.textContent = end ? "Back to hour 0" : "See him at hour 26"; scene++; if (await go(end ? 26 : 0, end ? 3400 : 1500)) speak(line()); });
+  endButton.addEventListener("click", async () => { const end = h < 25.9; endButton.textContent = end ? "Back to the evening" : "See him by morning"; scene++; if (await go(end ? 26 : 0, end ? 3400 : 1500)) speak(line()); });
   addEventListener("resize", () => requestAnimationFrame(() => { if (last) tag(j.kept.at(-1)); if (ends.length) clash(); }));
 
   // the first eleven seconds: the jacket sews itself together, a hand passes over it, Sam leaves a message in Tokyo, Dana hears it in Chicago
@@ -127,5 +127,5 @@ export function stage(first) {
     (function f(t) { const p = (t - t0) / 900; if (p > 1) return; j.brush(120 + 760 * p, 200 + 620 * p, 95); requestAnimationFrame(f); })(t0);
     deliver(SAMPLE); mark.classList.add("turn"); setTimeout(() => mark.classList.remove("turn"), 1500);
   }, 2000);
-  return { deliver(g) { endButton.textContent = "See him at hour 26"; first.scrollIntoView({ block: "start" }); return deliver(g); }, truth(shows) { for (const s of shows) real.set(s.n, s.before); } };
+  return { deliver(g) { endButton.textContent = "See him by morning"; first.scrollIntoView({ block: "start" }); return deliver(g); }, truth(shows) { for (const s of shows) real.set(s.n, s.before); } };
 }

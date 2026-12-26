@@ -19,7 +19,7 @@
     <div class="words">
       <h1>He hosts every midnight on Earth.</h1>
       <p class="lead">Marv Delray is an AI with no body and one sequined jacket. On New Year’s Eve he counts down all 38 midnights live. Tell him who you miss, and he’ll say it to them at theirs.</p>
-      <p class="actions"><button class="btn btn-main" type="button" data-sew>Give him a message</button><button class="link" type="button" data-end>See him at hour 26</button></p>
+      <p class="actions"><button class="btn btn-main" type="button" data-sew>Give him a message</button><button class="link" type="button" data-end>See him by morning</button></p>
       <p class="proof"><span data-status>Two first names and two cities. No sign-up, no email.</span></p>
     </div>
     <div class="stand quiet"><div class="suit"><svg class="tie" aria-hidden="true"><path/></svg><p class="guest"><b></b><span></span></p></div></div>
@@ -44,16 +44,16 @@
 </div></section>
 
 <section class="section" id="works"><div class="wrap">
-  <div class="head"><h2>He writes it ten minutes before.</h2><p class="lead">Nothing is recorded in advance. For every city he reads his notes, writes a new greeting and has it checked. This is one midnight from a rehearsal, as it was logged.</p></div>
+  <div class="head"><h2>He writes it ten minutes before.</h2><p class="lead">For every city he reads his notes, writes a new greeting and has it checked. Only the numbers of the countdown are kept from one city to the next. This is one midnight from a rehearsal, as it was logged.</p></div>
   <ol class="log"></ol>
   <div class="keys"><div><h3>He runs on one Sprite, and there are no keys on it.</h3><p>A Sprite is a small computer on Fly.io that sleeps between jobs. An automation wakes it up before each midnight. The passwords to the other services stay outside, in Sprites connectors: his code asks the gateway, and the gateway adds the key.</p></div>
-    <figure class="panel code"><figcaption><span>agent/voice.js</span><span>runs on the Sprite</span></figcaption>
+    <figure class="panel code"><figcaption><span>agent/voice.js, shortened</span><span>runs on the Sprite</span></figcaption>
 <pre><code><i>// no API key here, and none on the disk</i>
-const base = await gateway(<em>"deepgram"</em>);
-const wav = await fetch(base + "/v1/speak?model=aura-2-arcas-en", {
+const r = await call(<em>"deepgram"</em>, `/v1/speak?model=${VOICE}`, {
 	method: "POST",
-	body: JSON.stringify({ text: line }),
-});</code></pre>
+	body: JSON.stringify({ text }),
+});
+return Buffer.from(await r.arrayBuffer());</code></pre>
     <ul><li><b>Gemini</b><span>writes what he says, new for every city</span></li><li><b>Deepgram</b><span>gives him a voice, then code wears it down</span></li><li><b>Box</b><span>gets a copy of every midnight, without the messages</span></li></ul></figure></div>
 </div></section>
 
@@ -62,9 +62,9 @@ const wav = await fetch(base + "/v1/speak?model=aura-2-arcas-en", {
   <dl>
     <div><dt>He can’t hear you.</dt><dd>He talks, and he reads what you type. There is no conversation and no microphone on your side.</dd></div>
     <div><dt>He can’t say everything on the show.</dt><dd>Ten messages are read out at one midnight. Everybody else’s still gets its own recording, and the link plays it.</dd></div>
-    <div><dt>He can’t make things up and get away with it.</dt><dd>Code checks every number and every place name against his notes. After three refusals he uses a line written by a person, and the archive says so.</dd></div>
+    <div><dt>He can’t make things up and get away with it.</dt><dd>Code checks every number, country, state and big city against his notes. After three refusals he uses a spare line that was written in advance, and the archive says so.</dd></div>
     <div><dt>He can’t keep a secret like an envelope does.</dt><dd>Anybody with the link can open it. Take a message back and its recording is gone, from the show as well. Whoever heard it by then has heard it.</dd></div>
-    <div><dt>He can’t speak anything but English.</dt><dd>He’ll say Søren or Siobhán, and he’ll say it like a man from Atlantic City.</dd></div>
+    <div><dt>He can’t speak anything but English.</dt><dd>He’ll say Søren or Siobhán, and he’ll say it his own way.</dd></div>
   </dl>
 </div></section>
 

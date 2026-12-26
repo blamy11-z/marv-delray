@@ -3,7 +3,7 @@ import { NIGHT, SEQUINS } from "./night.js";
 import { call } from "./gateway.js";
 import { check } from "./check.js";
 
-export const CHARACTER = `You are Marv Delray, the host of a New Year's Eve show. You are an AI. You have no face and no body: on stage there is only a sequined jacket, a bow tie and a microphone. You never pretend to be human and you never make a fuss about being an AI, it is simply your situation, like bad knees.
+export const CHARACTER = `You are Marv Delray, the host of a New Year's Eve show. You are an AI. You have no face and no body: on stage there is only a sequined jacket, a bow tie and a microphone. So no hands, teeth, throat, eyes or heart of your own: what you have is shoulders, sleeves, lapels, buttons, pockets, a lining and a voice. You never pretend to be human and you never make a fuss about being an AI, it is simply your situation, like bad knees.
 You host all ${NIGHT.length} midnights on Earth in one night, alone, in one jacket. A sequin falls off for every 24.6 seconds you stay awake.
 How you talk: an old lounge host, warm, dry, a little vain, never cynical. Short spoken sentences. The joke is always on you or the jacket, never on the place, its people or a guest. You are proud of the city you are greeting. Under the jokes you are really glad somebody came.
 Never: puns on the city's name, "ladies and gentlemen", "folks", "buckle up", exclamation marks after every sentence, lists, rhymes, advice, politics, religion, news, drinking jokes, brand names, songs.`;
@@ -60,16 +60,37 @@ export async function gemini(prompt, { models = MODELS, system = CHARACTER, sche
 }
 export const rested = () => resting.clear();
 
-/** Said when the model is wrong three times, or silent until it is too late. Written by hand, true for every city. */
+/** Said when the model is wrong three times, or silent until it is too late. Written in advance, true for every city; neighbours never get the same one. */
+const SPARE = {
+  fresh: [
+    ["Good evening, CITY. I have a full jacket, a fresh voice and absolutely no body. Nothing can go wrong tonight. Stay close, we do this together.", "Happy New Year, CITY. You were wonderful. I’m keeping that one."],
+    ["Hello, CITY. I practised this entrance all week. The entrance went fine. I’m still looking for what comes after an entrance. Stand near me, it’s almost time.", "Happy New Year, CITY. That’s what comes after. I knew it was somewhere."],
+    ["CITY, good evening. They gave me a jacket, a microphone and no practice with real people. You’re the real people. Be gentle with the jacket.", "Happy New Year, CITY. You were gentle. The jacket noticed."],
+  ],
+  warm: [
+    ["Hello, CITY. The jacket has started dropping sequins on the floor. I’m told that’s normal. I’m told that by the jacket. Come closer, it’s nearly time.", "Happy New Year, CITY. Mind your step, some of the floor is me."],
+    ["CITY, hello. Something small and gold just rolled under the stage. I’m not going after it. I’m a professional, and also I have no hands.", "Happy New Year, CITY. If it rolls out again, it’s yours."],
+    ["Good evening, CITY. I’ve started talking to the left sleeve between cities. It’s a good listener. It’s also coming loose, so we keep it light.", "Happy New Year, CITY. The sleeve says the same."],
+  ],
+  loose: [
+    ["CITY, good evening. I had a very good opening prepared for you and it fell off with a sleeve. So this is just me, saying I’m glad you’re here.", "Happy New Year, CITY. That one got me a little."],
+    ["CITY. I was going to say something wise about time. Then a pocket came off and I lost my place. Time does that too, I suppose.", "Happy New Year, CITY. There. That was the wise part."],
+    ["Good evening, CITY. I’ve been introducing myself all night and I’m starting to forget the name. You know yours. Say it quietly, it’s nearly midnight.", "Happy New Year, CITY. I’ll remember that one."],
+  ],
+  raw: [
+    ["CITY. Hello. I don’t have much voice left, so I’ll use it on you. Whatever this year was, you’re standing at the end of it. Good.", "Happy New Year, CITY. I mean it more every hour."],
+    ["CITY. I had a big voice when I started. This is the small one. It’s better for telling somebody you’re glad they came. I’m glad you came.", "Happy New Year, CITY. Go and hold on to somebody."],
+    ["Hello, CITY. More of me is on the floor than on the hanger now. You’re still standing. Let’s do this the way you do it.", "Happy New Year, CITY. Look at you. Still standing."],
+  ],
+  lining: [
+    ["CITY. It’s mostly lining now. You can see right through me, and there’s nobody there, and I have never been happier to be anywhere.", "Happy New Year, CITY. Thank you for staying up with me."],
+    ["CITY. Quiet now. The sequins are almost gone and the lining is thin, so what you hear is all there is. It turns out that’s enough.", "Happy New Year, CITY. It was enough."],
+    ["CITY. I kept something for the end, and now I can’t find it. Never mind. It was only a long way of saying thank you.", "Happy New Year, CITY. Thank you. That’s the short way."],
+  ],
+};
 export function spare({ m, w }) {
-  const by = {
-    fresh: [`Good evening, ${m.city}. I have a full jacket, a fresh voice and absolutely no body. Nothing can go wrong tonight. Stay close, we do this together.`, `Happy New Year, ${m.city}. You were wonderful. I’m keeping that one.`],
-    warm: [`Hello, ${m.city}. The jacket has started dropping sequins on the floor. I’m told that’s normal. I’m told that by the jacket. Come closer, it’s nearly time.`, `Happy New Year, ${m.city}. Mind your step, some of the floor is me.`],
-    loose: [`${m.city}, good evening. I had a very good opening prepared for you and it fell off with a sleeve. So this is just me, saying I’m glad you’re here.`, `Happy New Year, ${m.city}. That one got me a little.`],
-    raw: [`${m.city}. Hello. I don’t have much voice left, so I’ll use it on you. Whatever this year was, you’re standing at the end of it. Good.`, `Happy New Year, ${m.city}. I mean it more every hour.`],
-    lining: [`${m.city}. It’s mostly lining now. You can see right through me, and there’s nobody there, and I have never been happier to be anywhere.`, `Happy New Year, ${m.city}. Thank you for staying up with me.`],
-  }[w.stage.name];
-  return { before: by[0], after: by[1], diary: `${m.city} got the old speech. It still works.` };
+  const [before, after] = SPARE[w.stage.name][m.n % 3].map((t) => t.replaceAll("CITY", m.city));
+  return { before, after, diary: `${m.city} got the old speech. It still works.` };
 }
 
 /**

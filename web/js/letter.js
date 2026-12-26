@@ -34,7 +34,7 @@ function gone(title, lead) {
   $("[data-actions]").replaceChildren(el("a", { className: "btn btn-main", href: "/", textContent: "Go to Marv" })); lose(0);
 }
 function ready() {
-  $("[data-clock]").hidden = true; text("[data-state]", g.late ? `${g.city}, a little after midnight` : `Midnight in ${g.city}`); text("[data-title]", g.from ? `${g.who}, this is from ${g.from}.` : `${g.who}, this one is yours.`);
+  $("[data-clock]").hidden = true; text("[data-state]", g.late ? `${g.city}, already in 2027` : `Midnight in ${g.city}`); text("[data-title]", g.from ? `${g.who}, this is from ${g.from}.` : `${g.who}, this one is yours.`);
   text("[data-text]", g.text); text("[data-lead]"); $("[data-player]").hidden = false; lose(g.left ?? 0);
   text("[data-fine]", `Recorded with ${(g.left ?? 0).toLocaleString("en-US")} of 3,800 sequins left. The link keeps working.`);
   const time = $("[data-player] .mono"), mmss = (t) => `0:${String(Math.max(0, Math.round(t))).padStart(2, "0")}`; let draw = () => {}, was = 0; time.textContent = mmss(g.seconds);
@@ -56,6 +56,6 @@ async function load() {
   if (!j.kept.some((p) => p.guest.who)) j.sew(176, 700, { who: g.who });
   if (g.text) return ready();
   text("[data-state]", `For ${g.who} in ${g.city}`); text("[data-title]", g.from ? `${g.from} in ${g.fromCity} left something for you with Marv.` : `Marv has your name, ${g.who}.`);
-  text("[data-lead]", `He says it out loud when 2027 gets to ${g.city}. On your clock that is ${localTime(g.at)}.`); text("[data-fine]", g.onAir ? "Keep this page. It plays right here." : "It’s off the show. Only this page plays it."); lose(nowLeft()); actions(); waiting();
+  text("[data-lead]", `He says it when 2027 gets to ${g.city}. On your clock that is ${localTime(g.at)}.`); text("[data-fine]", g.onAir ? "Keep this page. It plays right here." : "It’s off the show. Only this page plays it."); lose(nowLeft()); actions(); waiting();
 }
 load(); setInterval(() => { if (g && !g.text && !document.hidden) lose(nowLeft()); }, 30_000);

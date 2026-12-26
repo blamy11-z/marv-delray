@@ -114,13 +114,17 @@ export function form(onSay, start = {}) {
   let me = false, got = null, busy = false;
   if (start.who) f.who.value = start.who;
   if (start.from) f.from.value = start.from;
-  const words = () => { note.textContent = me ? "He says your name out loud at that midnight, and the recording is yours to keep." : f.quiet.checked ? "He records it for that midnight. Only somebody with the link can play it." : "He says it out loud at that midnight. You get a link to send, and the recording stays."; };
+  // what was typed survives a reload, in this tab only
+  const DRAFT = "marv.draft", typed = ["who", "from", "word"];
+  try { const old = JSON.parse(sessionStorage.getItem(DRAFT)); if (old && !start.who) for (const k of typed) f[k].value = String(old[k] ?? "").slice(0, f[k].maxLength); } catch {}
+  const draft = () => { try { sessionStorage.setItem(DRAFT, JSON.stringify(Object.fromEntries(typed.map((k) => [k, f[k].value])))); } catch {} };
+  const words = () => { note.textContent = me ? "He says your name at that midnight, and the recording is yours to keep." : f.quiet.checked ? "He records it for that midnight. Only somebody with the link can play it." : "He says it at that midnight, on the show if there’s room. The link you send plays it either way, and it stays."; };
   function set(v) {
     me = v; solo.setAttribute("aria-pressed", v); solo.textContent = v ? "It’s for someone else" : "It’s just for me";
     d.querySelectorAll("[data-other]").forEach((e) => (e.hidden = v)); $("[data-me]").hidden = !v; $("[data-for]").textContent = v ? "say hello to" : "tell"; say.textContent = ""; words();
   }
   const count = () => (left.textContent = 120 - f.word.value.length);
-  words(); f.quiet.addEventListener("change", words); f.word.addEventListener("input", count);
+  words(); count(); f.addEventListener("input", draft); f.quiet.addEventListener("change", words); f.word.addEventListener("input", count);
   f.word.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(send); } });
   solo.addEventListener("click", () => { set(!me); f.who.focus(); });
   $("[data-away]").addEventListener("click", () => d.close());
@@ -131,7 +135,7 @@ export function form(onSay, start = {}) {
     if (!me && !v("from")) return stop("from", "Who is it from? They’ll want to know.");
     const to = city.value, at = fromCity.value, g = { who: v("who"), city: to.city, zone: to.zone, from: me ? "" : v("from"), fromCity: me ? "" : at.city, fromZone: me ? "" : at.zone, word: me ? "" : v("word"), quiet: !me && f.quiet.checked };
     busy = true; send.disabled = true; send.textContent = "Handing it over"; say.textContent = "";
-    try { const r = await post(g); got = { ...g, id: r.id, late: !!r.late }; keep({ ...got, key: r.key, made: Date.now() }); receipt(); f.word.value = ""; count(); }
+    try { const r = await post(g); got = { ...g, id: r.id, late: !!r.late }; keep({ ...got, key: r.key, made: Date.now() }); receipt(); f.word.value = ""; count(); draft(); }
     catch (err) { say.textContent = err.message; }
     busy = false; send.disabled = false; send.textContent = "Give it to Marv";
   });
@@ -162,6 +166,6 @@ export function form(onSay, start = {}) {
   let down = null;
   d.addEventListener("pointerdown", (e) => { down = e.target; });
   d.addEventListener("click", (e) => { if (e.target === d && down === d && !f.word.value.trim()) d.close(); });
-  document.addEventListener("click", (e) => { if (e.target.closest("[data-sew]")) { e.preventDefault(); open(); } });
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-sew]")) { e.preventDefault(); open({ alone: false }); } });
   return { open };
 }

@@ -16,12 +16,15 @@ const VERDICT = { type: "OBJECT", properties: { air: { type: "BOOLEAN" } }, requ
 
 export function host({ store, clock, ask, judge = gemini, speak, log = console.log }) {
   // only the ten numbers of the countdown are kept as clean recordings, never what people wrote
-  const o = speak ? { speak } : {}, keep = store.path("count"), busy = new Set(), judging = new Set(), ready = new Map(), voices = new Map();
-  let thinking = false, judged = 0;
+  const o = speak ? { speak } : {}, keep = store.path("count"), busy = new Set(), judging = new Set(), talking = new Set(), ready = new Map(), voices = new Map();
+  let thinking = false, catching = false, judged = 0;
   const left = (m) => clock.real(m.at) - clock.real(clock.now()); // real milliseconds to that midnight
 
   /** One message in his voice at that hour, kept for good. */
   async function recordMessage(g) {
+    talking.add(g.id); try { return await record1(g); } finally { talking.delete(g.id); }
+  }
+  async function record1(g) {
     const now = clock.now(), m = NIGHT[g.n - 1], w = wear(Math.min(END, Math.max(m.at, g.late ? now : 0)));
     const text = said(g, { since: g.late ? now - m.at : 0 }), sound = await say(text, w.voice, o), r = await record(sound);
     if (!store.get(g.id)) return null; // taken back while he was talking
@@ -84,7 +87,7 @@ export function host({ store, clock, ask, judge = gemini, speak, log = console.l
   }
   /** Called every second. Does whatever the clock asks for and never waits. */
   function tick() {
-    if (Date.now() - judged > 60_000) { judged = Date.now(); for (const m of NIGHT) if (left(m) > LAST_CALL && left(m) < 60 * MIN) store.at(m.n).slice(0, 40).forEach(decide); for (const m of NIGHT) if (left(m) < 0 && orphans(store.show(m.n)).length) clean(m.n); } // verdicts that are still missing, cuts that did not work
+    if (Date.now() - judged > 60_000) { judged = Date.now(); for (const m of NIGHT) if (left(m) > LAST_CALL && left(m) < 60 * MIN) store.at(m.n).slice(0, 40).forEach(decide); for (const m of NIGHT) if (left(m) < 0 && orphans(store.show(m.n)).length) clean(m.n); catchUp(); } // verdicts that are still missing, cuts that did not work, messages nobody has heard
     for (const m of NIGHT) {
       const t = left(m);
       if (t > EARLY) break;
@@ -92,15 +95,27 @@ export function host({ store, clock, ask, judge = gemini, speak, log = console.l
       getReady(m); if (t < LAST_CALL) goOnAir(m);
     }
   }
-  /** A new message. When its midnight has passed, or he is already closing the list, he says it right away. */
+  /**
+   * A new message. `late` means that its midnight has passed, and he says it right away. In the last minute and a quarter the show
+   * is already being put together: he records the message for its link, and the link still waits for midnight.
+   */
   function accept(g) {
-    const m = midnightOf(g.zone), late = left(m) < LAST_CALL, r = store.add({ ...g, n: m.n, late });
+    const m = midnightOf(g.zone), late = left(m) <= 0, r = store.add({ ...g, n: m.n, late });
     if (!r) return null;
-    if (late) recordMessage(r).catch((e) => { log(`message ${r.id}: ${e.message.slice(0, 120)}`); store.set(r.id, { failed: true }); }); else decide(r);
+    if (left(m) < LAST_CALL) recordMessage(r).catch((e) => { log(`message ${r.id}: ${e.message.slice(0, 120)}`); store.set(r.id, { failed: true }); }); else decide(r);
     return r;
   }
-  /** Everything that was promised and is still silent, for example after a restart. */
-  async function catchUp() { for (const m of NIGHT) if (left(m) < 0) for (const g of store.at(m.n)) if (!store.has(`said/${g.id}.mp3`)) { store.set(g.id, { late: true, failed: false }); await recordMessage(store.get(g.id)).catch((e) => log(`message ${g.id}: ${e.message.slice(0, 120)}`)); } }
+  /** Everything that was promised and is still silent: after a restart, or when the voice service was away. Five tries for each. */
+  async function catchUp() {
+    if (catching) return; catching = true;
+    try {
+      for (const m of NIGHT) if (left(m) < 0 && !busy.has(`air${m.n}`)) for (const g of store.at(m.n)) {
+        if (talking.has(g.id) || (g.tries ?? 0) >= 5 || store.has(`said/${g.id}.mp3`)) continue;
+        store.set(g.id, { late: true, tries: (g.tries ?? 0) + 1 });
+        await recordMessage(store.get(g.id)).then(() => store.set(g.id, { failed: false }), (e) => { store.set(g.id, { failed: true }); log(`message ${g.id}: ${e.message.slice(0, 120)}`); });
+      }
+    } finally { catching = false; }
+  }
   const state = () => { const now = clock.now(); return { now, speed: clock.speed, rehearsal: clock.rehearsal, mode: mode(now), start: START, end: END, left: SEQUINS - fallen(now), messages: store.count(), shows: NIGHT.filter((m) => store.has(`shows/${m.n}.json`)).map((m) => m.n) }; };
   return { tick, accept, takeBack, whole: (n) => !orphans(store.show(n)).length, catchUp, state, left, getReady, goOnAir, recordMessage };
 }

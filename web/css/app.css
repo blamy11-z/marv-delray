@@ -26,7 +26,7 @@
 .nights li { display: grid; grid-template-columns: 44px 170px minmax(0, 1fr) 118px; gap: 6px 28px; align-items: start; padding: 20px 0; border-bottom: 1px solid var(--line); }
 .nights h3 { padding-top: 1px; } .nights small { display: block; margin-top: 3px; font-size: 14px; color: var(--quiet); font-variant-numeric: tabular-nums; }
 .nights .play { margin-top: 1px; } .nights .quote-line { font: 400 18.5px/1.45 var(--display); letter-spacing: -0.01em; text-wrap: pretty; overflow-wrap: anywhere; } .nights .quote-line + p { margin-top: 6px; font-size: 14.5px; color: var(--muted); overflow-wrap: anywhere; } .nights .people b { font-weight: 500; color: var(--ruby); }
-.nights .num { text-align: right; font-size: 14.5px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
+.nights .num { text-align: right; white-space: nowrap; font-size: 14.5px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 3px; }
 .nights .bar { grid-column: 1 / -1; height: 1px; margin: 0 0 -21px; background: var(--gold); transform: scaleX(0); transform-origin: 0 0; }
 
 /* where he is going: a timetable, every line opens the form for that city */

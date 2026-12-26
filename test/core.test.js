@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { NIGHT, START, END, HOURS, SEQUINS, EVERY, clock, fallen, last, midnightOf, mode, newYearIn, next } from "../agent/night.js";
-import { write } from "../agent/script.js";
+import { spare, write } from "../agent/script.js";
 import { STAGES, filters, wear } from "../agent/wear.js";
 import { numbers } from "../agent/numbers.js";
 import { check, checkMessage } from "../agent/check.js";
@@ -54,3 +54,17 @@ test("a silent model is asked again while there is time, a wrong one three times
   asked = 0; assert.ok((await write(show, { ask: never, patience: 120, pause: 2 })).log.length <= 13, "the log stays short");
   asked = 0; const wrong = async () => (asked++, { ...good, before: "Chicago, I counted 9,999 hats." }); assert.equal((await write(show, { ask: wrong, patience: 2000, pause: 5 })).spare, true); assert.equal(asked, 3);
 });
+test("the spare lines pass the same check as the model, in every city, and neighbours never get the same one", () => {
+  let last = "";
+  for (const m of NIGHT) {
+    const w = wear(m.at), s = spare({ m, w }), ctx = { n: m.n, city: m.city, left: w.left, hour: w.hour, facts: [], guests: [], diary: [] };
+    assert.deepEqual(check(s.before, { ...ctx, needCity: true, max: 62 }), [], m.city); assert.deepEqual(check(s.after, { ...ctx, needCity: true, needWish: true, max: 34 }), [], m.city); assert.deepEqual(check(s.diary, { ...ctx, max: 22 }), [], m.city);
+    const plain = s.before.replaceAll(m.city, ""); assert.notEqual(plain, last, m.city); last = plain;
+  }
+});
+test("he may not borrow a country, a state, a pulse or a hand", () => {
+  const ctx = { n: 9, city: "Tokyo", country: "Japan", left: 2600, hour: 9, facts: ["The first clock tower in Ginza was built in 1894."], guests: [], diary: [] }, no = (t, why) => assert.match(check(t, ctx).join(), why, t);
+  no("Tokyo, Ohio sends its love.", /names Ohio/); no("Tokyo, Peru sends its love.", /names Peru/); no("Tokyo, Osaka sends its love.", /names Osaka/); no("Tokyo. I am a real live human being.", /human/); no("Tokyo. I checked my pulse this morning.", /human/); no("Tokyo. I have a sequin in my teeth.", /no body/);
+  assert.deepEqual(check("Tokyo. Nice to see you, Japan. Ginza, my shoulders are yours.", ctx), []);
+});
+test("Dick is a name, and only a name", () => { const g = { who: "Dick", city: "Chicago", zone: "America/Chicago", from: "Sam", fromCity: "Tokyo", fromZone: "Asia/Tokyo", word: "Happy new year, old man." }; assert.ok(checkMessage(g).message); assert.ok(checkMessage({ ...g, word: "You are a dick." }).error); });

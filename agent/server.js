@@ -12,13 +12,18 @@ import { host as makeHost } from "./host.js";
 const WEB = fileURLToPath(new URL("../web", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp3": "audio/mpeg", ".txt": "text/plain; charset=utf-8" };
 const HOUR = 3_600_000;
+/** An address inside the machine or its network is the front door, not a person: behind it stands everybody. */
+const person = (ip) => !/^(?:::1$|::ffff:|f[cd]|fe80:)?(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|$)|^f[cd][0-9a-f]{2}:|^fe80:|^::1$/i.test(ip);
 
-export function serve({ store, host, clock, perHour = 10, perDay = 30, noindex = true }) {
+export function serve({ store, host, clock, perHour = 10, perDay = 30, everybody = 240, noindex = true }) {
   const seen = new Map(); // who has written how often: a hash of the address, kept in memory only
-  function tooMany(ip) {
-    const k = createHash("sha256").update(ip).digest("base64").slice(0, 12), t = Date.now(), list = (seen.get(k) ?? []).filter((x) => t - x < 24 * HOUR);
+  let hour = [];          // and all messages of the last hour together, because an address can be made up
+  function tooMany(req) {
+    hour = hour.filter((x) => Date.now() - x < HOUR); if (hour.length >= everybody) return true;
+    const ip = req.headers["fly-client-ip"] ?? req.socket.remoteAddress ?? ""; if (!person(String(ip))) { hour.push(Date.now()); return false; }
+    const k = createHash("sha256").update(String(ip)).digest("base64").slice(0, 12), t = Date.now(), list = (seen.get(k) ?? []).filter((x) => t - x < 24 * HOUR);
     if (list.length >= perDay || list.filter((x) => t - x < HOUR).length >= perHour) return true;
-    list.push(t); seen.set(k, list); if (seen.size > 20_000) seen.clear(); return false;
+    list.push(t); hour.push(t); seen.set(k, list); if (seen.size > 20_000) seen.clear(); return false;
   }
   const json = (res, code, body) => { res.writeHead(code, { "Content-Type": TYPES[".json"], "Cache-Control": "no-store" }); res.end(JSON.stringify(body)); };
   function file(req, res, path, { code = 200, cache = "no-cache" } = {}) {
@@ -39,23 +44,24 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, noindex =
 
   /** What the link shows. The words stay a secret until that midnight. */
   function open(g) {
-    const m = NIGHT[g.n - 1], heard = g.text && (g.late || clock.now() >= m.at);
+    const m = NIGHT[g.n - 1], heard = g.text && clock.now() >= m.at;
     return { id: g.id, who: g.who, city: g.city, zone: g.zone, from: g.from, fromCity: g.fromCity, fromZone: g.fromZone, n: g.n, at: m.at, late: !!g.late, now: clock.now(), speed: clock.speed, onAir: !g.quiet && g.air !== false, failed: !!g.failed, ...(heard ? { text: g.text, word: g.word, seconds: g.seconds, peaks: g.peaks, left: g.left, sound: `/said/${g.id}.mp3` } : {}) };
   }
-  /** An appearance is given out a minute before its zero, so that every screen can start it at the same moment. */
-  const early = (n) => host.left(NIGHT[n - 1]) > 70_000;
+  const past = (n) => host.left(NIGHT[n - 1]) <= 0;
+  /** A recording is given out twelve seconds before it starts, so that every screen can play it at the same moment. */
+  const out = (n) => { const s = store.show(n); return !!s && host.left(NIGHT[n - 1]) <= (s.zero + 12) * 1000; };
   const names = (s) => s.parts.filter((p) => p.id).map((p) => store.get(p.id)).filter(Boolean).map((g) => ({ who: g.who, from: g.from, city: g.city }));
 
   async function api(req, res, path) {
     if (path === "/api/now") return json(res, 200, host.state());
-    if (path === "/api/shows") return json(res, 200, host.state().shows.filter((n) => !early(n)).map((n) => { const s = store.show(n); return { n, city: s.city, hour: s.hour, left: s.left, seconds: s.seconds, zero: s.zero, before: s.before, after: s.after, diary: s.diary, people: names(s), more: s.more }; }));
+    if (path === "/api/shows") return json(res, 200, host.state().shows.filter(past).map((n) => { const s = store.show(n); return { n, city: s.city, hour: s.hour, left: s.left, seconds: s.seconds, zero: s.zero, before: s.before, after: s.after, diary: s.diary, spare: !!s.spare, people: names(s), more: s.more }; }));
     let m = /^\/api\/shows\/(\d{1,2})$/.exec(path);
-    if (m) { const s = NIGHT[m[1] - 1] && !early(+m[1]) && store.show(+m[1]); return s ? json(res, 200, { ...s, parts: s.parts.filter((p) => !p.id || store.get(p.id)), sound: `/sound/${s.n}.mp3?${s.rev ?? 0}` }) : json(res, 404, { say: "He hasn’t been there yet." }); }
+    if (m) { const n = +m[1], s = NIGHT[n - 1] && out(n) && store.show(n), held = s && !past(n); return s ? json(res, 200, { ...s, held, parts: s.parts.filter((p) => !p.id || store.get(p.id)).map((p) => (held && p.id ? { ...p, text: "" } : p)), sound: `/sound/${s.n}.mp3?${s.rev ?? 0}` }) : json(res, 404, { say: "He hasn’t been there yet." }); }
     if (path === "/api/messages" && req.method === "POST") {
-      const from = req.headers.origin; if (from && new URL(from).host !== req.headers.host) return json(res, 403, { say: "That came from another page." });
+      const from = req.headers.origin; if (from && (!URL.canParse(from) || new URL(from).host !== req.headers.host)) return json(res, 403, { say: "That came from another page." });
       let b; try { b = await body(req); } catch { return json(res, 400, { say: "He couldn’t read that. Try again." }); }
       const c = checkMessage(b); if (c.error) return json(res, 400, { say: c.error });
-      if (tooMany(String(req.headers["fly-client-ip"] ?? req.socket.remoteAddress))) return json(res, 429, { say: "That’s a lot of messages. He needs an hour before the next one." });
+      if (tooMany(req)) return json(res, 429, { say: "That’s a lot of messages. He needs an hour before the next one." });
       const g = host.accept(c.message); if (!g) return json(res, 503, { say: "His pockets are full. He can’t take any more messages tonight." });
       return json(res, 201, { id: g.id, key: g.key, late: g.late, n: g.n });
     }
@@ -70,10 +76,10 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, noindex =
   return http.createServer(async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff"); res.setHeader("Referrer-Policy", "same-origin"); if (noindex) res.setHeader("X-Robots-Tag", "noindex");
     try {
-      const path = decodeURIComponent(new URL(req.url, "http://x").pathname); let m;
+      let m, path; try { path = decodeURIComponent(new URL(req.url, "http://x").pathname); } catch { path = "/404"; } // half a percent sign is no address
       if (path.startsWith("/api/")) return await api(req, res, path);
       if (!["GET", "HEAD"].includes(req.method)) { res.writeHead(405); return res.end(); }
-      if ((m = /^\/sound\/(\d{1,2})\.mp3$/.exec(path)) && NIGHT[m[1] - 1] && !early(+m[1]) && host.whole(+m[1]) && file(req, res, store.path(`shows/${m[1]}.mp3`))) return;
+      if ((m = /^\/sound\/(\d{1,2})\.mp3$/.exec(path)) && NIGHT[m[1] - 1] && out(+m[1]) && host.whole(+m[1]) && file(req, res, store.path(`shows/${m[1]}.mp3`))) return;
       if ((m = /^\/said\/([a-z0-9]{10})\.mp3$/.exec(path)) && store.get(m[1]) && open(store.get(m[1])).sound && file(req, res, store.path(`said/${m[1]}.mp3`))) return;
       const page = /^\/m\/[a-z0-9]{10}\/?$/.test(path) ? "/m/index.html" : path.endsWith("/") ? `${path}index.html` : extname(path) ? path : `${path}/index.html`;
       const full = normalize(join(WEB, page)); if (full.startsWith(WEB) && file(req, res, full, { cache: /\.(woff2|webp)$/.test(full) ? "public, max-age=86400" : "no-cache" })) return;

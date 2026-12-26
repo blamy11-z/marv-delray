@@ -23,7 +23,7 @@ for (const m of NIGHT) { const i = document.createElement("i"); i.style.left = `
 
 /** The appearance that is on right now: from the moment its recording starts until its last word. */
 function onNow() {
-  for (const m of NIGHT) { const s = full.get(m.n); if (!s) continue; const t = s.zero - until(m.at) / 1000; if (t >= 0 && t < s.seconds) return { m, s, t }; }
+  for (const m of [...NIGHT].reverse()) { const s = full.get(m.n); if (!s) continue; const t = s.zero - until(m.at) / 1000; if (t >= 0 && t < s.seconds) return { m, s, t }; }
   return null;
 }
 const partAt = (s, t) => s.parts.findLast((p) => p.kind !== "count" && p.at <= t + 0.15);
@@ -47,7 +47,7 @@ async function rehearsal() {
 }
 
 const IDLE = {
-  before: "He’s in the wardrobe, on a hanger, going over his opening line. Every city on Earth gets its own countdown.",
+  before: "He’s in the wardrobe, on a hanger, going over his opening line. All 38 midnights get their own countdown.",
   live: "Nothing to say until the next one. A sequin falls every 24.6 seconds. You can watch.",
   after: "The night is over and all of it is kept below. He’s on a hanger again, and he still takes messages.",
 };
@@ -71,8 +71,9 @@ function frame() {
   if (!city) { clock.hidden = true; text("[data-state]", "2027 is everywhere"); text("[data-city]", "He made it to the last one."); }
   else if (after) { clock.hidden = false; if (clock.dataset.y !== "1") { clock.dataset.y = "1"; clock.replaceChildren(el("span", { textContent: "2027" })); } text("[data-state]", `Midnight ${on.m.n} of 38, ${trial ? "a rehearsal" : "on air"}`); text("[data-city]", on.m.city); }
   else { clock.hidden = false; clock.dataset.y = ""; put(clock, ms); text("[data-state]", trial ? `Midnight ${city.n} of 38, a rehearsal` : mode === "before" ? "The first midnight" : `Midnight ${city.n} of 38, ${on ? "on air" : "coming up"}`); text("[data-city]", city.city); }
-  const said = on && partAt(on.s, on.t); $("[data-talks]").classList.toggle("now", !!said); text("[data-talks]", said ? (said.kind === "message" ? said.text : `“${said.text}”`) : IDLE[mode]);
+  const said = on && partAt(on.s, on.t); $("[data-talks]").classList.toggle("now", !!said); text("[data-talks]", said ? (said.kind === "message" ? said.text || "This one is for somebody." : `“${said.text}”`) : IDLE[mode]);
   follow(trial ? null : on);
+  if (after && !trial && on.s.held && !on.s.asked) { on.s.asked = true; ask(`/api/shows/${on.m.n}`).then((s) => full.set(on.m.n, s), () => setTimeout(() => (on.s.asked = false), 1000)); } // the messages are readable from zero on
   if (on && loud(on.s.peaks, on.t) > 0.16 && performance.now() - lit > 130) { lit = performance.now(); j.talk(0.3 + loud(on.s.peaks, on.t)); }
   const p = Math.min(1, Math.max(0, ((trial ? trial.m.at : t) - START) / (END - START))), lost = Math.round(p * SEQUINS);
   scale.style.setProperty("--p", p); if (Math.abs(lost - j.lost) >= 1) { j.set(lost, Math.abs(lost - j.lost) > 40); j.redraw(); }
@@ -84,9 +85,8 @@ function frame() {
 async function news() {
   try {
     state = await ask("/api/now"); if (state.messages > messages) { messages = state.messages; stones(messages); }
-    const next = NIGHT.find((m) => until(m.at) > -60_000), soon = next && until(next.at) < 72_000 && !full.has(next.n);
-    if (state.shows.some((n) => !shows.has(n))) for (const s of await ask("/api/shows")) shows.set(s.n, s);
-    if (soon) await ask(`/api/shows/${next.n}`).then((s) => full.set(next.n, s), () => {});
+    if (state.shows.some((n) => !shows.has(n) && until(NIGHT[n - 1].at) <= 0)) for (const s of await ask("/api/shows")) shows.set(s.n, s);
+    for (const m of NIGHT) if (state.shows.includes(m.n) && until(m.at) < 72_000 && until(m.at) > -240_000 && !full.has(m.n)) await ask(`/api/shows/${m.n}`).then((s) => full.set(m.n, s), () => {}); // the next one, and the one that is still going on
     asked = 0;
   } catch { if (++asked > 3) text("[data-fine]", "The line to him is down. This page keeps trying."); }
   const next = NIGHT.find((m) => until(m.at) > 0), ms = next ? until(next.at) : 1e9;
@@ -98,11 +98,11 @@ const rows = new Map();
 function row(s) {
   if (rows.has(s.n)) return rows.get(s.n);
   const m = NIGHT[s.n - 1], b = el("button", { className: "play", type: "button" }), bar = el("div", { className: "bar" }), line = el("p", { className: "quote-line", textContent: s.before }), extra = el("p", { className: "people" });
-  if (s.people.length) s.people.forEach((g, i) => extra.append(i ? ", " : "For ", el("b", { textContent: g.who }), ` from ${g.from}`)); if (s.more) extra.append(`${s.people.length ? " and " : ""}${s.more} more by link`); if (extra.childNodes.length) extra.append(".");
+  if (s.people.length) s.people.forEach((g, i) => extra.append(i ? ", " : "For ", el("b", { textContent: g.who }), g.from ? ` from ${g.from}` : "")); if (s.more) extra.append(`${s.people.length ? " and " : ""}${s.more} more by link`); if (extra.childNodes.length) extra.append("."); if (s.spare) extra.append(`${extra.childNodes.length ? " " : ""}A spare line, written in advance.`);
   let parts = null;
   player(b, { src: `/sound/${s.n}.mp3`, name: `midnight in ${s.city}`, at(t, on) { bar.style.transform = `scaleX(${on ? t / s.seconds : 0})`; parts ??= ask(`/api/shows/${s.n}`).then((d) => (parts = d.parts), () => (parts = [])); const p = on && Array.isArray(parts) && partAt({ parts }, t); const say = p ? p.text : s.before; if (line.textContent !== say) line.textContent = say; } });
   b.addEventListener("click", () => { if (sound) { sound = false; air.pause(); buttons(); } });
-  const li = el("li", {}, b, el("div", {}, el("h3", { textContent: s.city }), el("small", { textContent: localTime(m.at) })), el("div", { className: "what" }, line, extra.childNodes.length ? extra : null), el("p", { className: "num", textContent: s.left ? `${nf(s.left)} left` : "No sequins" }), bar);
+  const li = el("li", {}, b, el("div", {}, el("h3", { textContent: s.city }), el("small", { textContent: localTime(m.at) })), el("div", { className: "what" }, line, extra.childNodes.length ? extra : null), el("p", { className: "num", textContent: s.left ? `${nf(s.left)} sequins` : "No sequins" }), bar);
   rows.set(s.n, li); return li;
 }
 function lists() {
@@ -112,7 +112,7 @@ function lists() {
   let head = $(".ahead-head"), list = $(".ahead"); if (!list) { box.after((head = el("p", { className: "ahead-head" })), (list = el("ol", { className: "ahead" }))); }
   head.hidden = list.hidden = !ahead.length; head.textContent = done.length ? "Still to come. Press a city to leave a message there." : "On your clock. Press a city to leave a message there.";
   list.replaceChildren(...ahead.map((m, i) => { const b = el("button", { type: "button" }, el("span", { textContent: m.city }), el("small", { textContent: localTime(m.at) })); b.addEventListener("click", () => ask4.open({ to: { city: m.city, zone: m.zone }, alone: false })); return el("li", { className: i ? "" : "next" }, b); }));
-  text("[data-list-title]", mode === "after" ? "All 38 midnights, kept" : "All 38 midnights"); text("[data-list-note]", mode === "after" ? "Every countdown the way it went out." : done.length ? `${done.length} behind him, ${ahead.length} to go.` : "Six of them come at half past or a quarter past.");
+  text("[data-list-title]", mode === "after" ? "All 38 midnights, kept" : "All 38 midnights"); text("[data-list-note]", mode === "after" ? "Every countdown the way it went out." : done.length ? `${done.length} behind him, ${ahead.length} to go.` : "Eleven of them come at half past or a quarter past.");
 }
 function yours() {
   const list = mine(), box = $(".yours"), t = showTime(); text("[data-yours-note]", list.length ? "Only this browser remembers them." : "");
