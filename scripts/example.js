@@ -1,7 +1,7 @@
 // Runs one real midnight from the notes to the recording and keeps its log for the page.
 // Run: node --env-file=<keys> scripts/example.js 31
 import { mkdirSync, writeFileSync } from "node:fs";
-import { finish, prepare } from "../agent/show.js";
+import { PLACES, finish, prepare } from "../agent/show.js";
 import { record, say } from "../agent/voice.js";
 import { wear } from "../agent/wear.js";
 import { NIGHT } from "../agent/night.js";
@@ -20,5 +20,5 @@ const diary = ["A sequin tried to slice my noodles. It lacked the proper form.",
 const t0 = Date.now(), p = await prepare(n, { guests: [g], diary, keep: "state/count" }), ready = (Date.now() - t0) / 1000, voices = new Map([[g.id, await say(said(g), w.voice)]]);
 const f = await finish(p, { guests: [g], voices }), r = await record(voices.get(g.id));
 mkdirSync("web/sound", { recursive: true }); writeFileSync("web/sound/midnight.mp3", f.mp3); writeFileSync("web/sound/dana.mp3", r.mp3);
-writeFileSync("web/data/midnight.json", JSON.stringify({ made: new Date().toISOString().slice(0, 10), ...f.show, log: f.show.log.map((l) => ({ ...l, wrong: l.before && l.bad.length ? culprit(l.before, l.bad[0]) : null })), ready: Math.round(ready), voice: w.voice, sound: "/sound/midnight.mp3", message: { ...g, text: said(g), seconds: r.seconds, peaks: r.peaks, sound: "/sound/dana.mp3" } }));
+writeFileSync("web/data/midnight.json", JSON.stringify({ made: new Date().toISOString().slice(0, 10), ...f.show, log: f.show.log.map((l) => ({ ...l, wrong: l.before && l.bad.length ? culprit(l.before, l.bad[0]) : null })), ready: Math.round(ready), voice: w.voice, facts: PLACES.find((x) => x.n === n).facts.length, sound: "/sound/midnight.mp3", message: { ...g, text: said(g), seconds: r.seconds, peaks: r.peaks, sound: "/sound/dana.mp3" } }));
 console.log(ready, f.show.model, f.show.seconds, JSON.stringify(f.show.log, null, 1), f.show.diary);
