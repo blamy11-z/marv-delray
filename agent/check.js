@@ -39,6 +39,10 @@ export function check(text, ctx) {
   return [...new Set(bad)];
 }
 
+const sentences = (t) => String(t ?? "").split(/(?<=[.!?])\s+/).map((s) => [s.trim(), s.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "").trim()]).filter(([, k]) => k.split(/\s+/).length > 3 && !k.startsWith("happy new year"));
+/** A sentence he has already used tonight, word for word, or nothing. A joke that comes twice sounds like a machine. */
+export function repeated(text, earlier) { const used = new Set(earlier.flatMap(sentences).map(([, k]) => k)); return sentences(text).find(([, k]) => used.has(k))?.[0] ?? null; }
+
 const tidy = (v) => String(v ?? "").normalize("NFC").replace(/[\p{Cc}\p{Cf}]/gu, " ").replace(/\s+/g, " ").trim();
 const NAME = /^[\p{L}\p{M}][\p{L}\p{M}'’. -]*$/u;
 const CONTACT = /https?:|www\.|@|\.(com|net|org|io|xyz|gg|me)\b|\d[\d ().-]{5,}\d|[<>{}[\]\\]/i;

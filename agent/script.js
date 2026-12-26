@@ -1,7 +1,7 @@
 // Writes one appearance: what he says before midnight, what he says after it, and a line for his own diary.
 import { NIGHT, SEQUINS } from "./night.js";
 import { call } from "./gateway.js";
-import { check } from "./check.js";
+import { check, repeated } from "./check.js";
 
 export const CHARACTER = `You are Marv Delray, the host of a New Year's Eve show. You are an AI. You have no face and no body: on stage there is only a sequined jacket, a bow tie and a microphone. So no hands, teeth, throat, eyes or heart of your own: what you have is shoulders, sleeves, lapels, buttons, pockets, a lining and a voice. You never pretend to be human and you never make a fuss about being an AI, it is simply your situation, like bad knees.
 You host all ${NIGHT.length} midnights on Earth in one night, alone, in one jacket. A sequin falls off for every 24.6 seconds you stay awake.
@@ -98,7 +98,7 @@ export function spare({ m, w }) {
  * A model that does not answer has not been refused: while there is `patience` left (milliseconds) he waits and asks again.
  */
 export async function write(show, { ask = gemini, tries = 3, patience = 0, pause = 8000 } = {}) {
-  const { m, place, w, guests, diary } = show, log = [], t0 = Date.now(), after = () => Math.round((Date.now() - t0) / 100) / 10;
+  const { m, place, w, guests, diary, earlier = [] } = show, log = [], t0 = Date.now(), after = () => Math.round((Date.now() - t0) / 100) / 10;
   const ctx = { n: m.n, city: m.city, country: place?.country, left: w.left, hour: w.hour, facts: (place?.facts ?? []).map((f) => f.text ?? f), guests, diary: diary.slice(-4) };
   let why = "", refused = 0;
   for (let i = 1; refused < tries; i++) {
@@ -109,6 +109,7 @@ export async function write(show, { ask = gemini, tries = 3, patience = 0, pause
     }
     const bad = [...check(s.before, { ...ctx, needCity: true, max: 62 }).map((b) => `before: ${b}`), ...check(s.after, { ...ctx, max: 34, needCity: true, needWish: true }).map((b) => `after: ${b}`), ...check(s.diary, { ...ctx, max: 22 }).map((b) => `diary: ${b}`)];
     for (const g of guests) if ([g.who, g.from].some((x) => x && s.diary?.includes(x))) bad.push("diary: it has a person's name");
+    for (const k of ["before", "after", "diary"]) { const twice = repeated(s[k], k === "diary" ? diary : earlier); if (twice) bad.push(`${k}: he already said “${twice}” tonight, say something else`); }
     log.push({ after: after(), before: s.before, said: s.after, bad }); if (!bad.length) return { before: s.before.trim(), after: s.after.trim(), diary: s.diary.trim(), model: s.model, log, spare: false };
     refused++; why = `\n\nYour last try was refused by the checker:\n${bad.map((b) => `- ${b}`).join("\n")}\nWrite a new one that fixes this.`;
   }

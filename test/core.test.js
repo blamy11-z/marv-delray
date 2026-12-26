@@ -4,7 +4,7 @@ import { NIGHT, START, END, HOURS, SEQUINS, EVERY, clock, fallen, last, midnight
 import { spare, write } from "../agent/script.js";
 import { STAGES, filters, wear } from "../agent/wear.js";
 import { numbers } from "../agent/numbers.js";
-import { check, checkMessage } from "../agent/check.js";
+import { check, checkMessage, repeated } from "../agent/check.js";
 
 test("there are exactly 38 different midnights, 26 hours from first to last", () => {
   assert.equal(NIGHT.length, 38); assert.equal(new Set(NIGHT.map((m) => m.at)).size, 38); assert.equal(HOURS, 26);
@@ -68,3 +68,9 @@ test("he may not borrow a country, a state, a pulse or a hand", () => {
   assert.deepEqual(check("Tokyo. Nice to see you, Japan. Ginza, my shoulders are yours.", ctx), []);
 });
 test("Dick is a name, and only a name", () => { const g = { who: "Dick", city: "Chicago", zone: "America/Chicago", from: "Sam", fromCity: "Tokyo", fromZone: "Asia/Tokyo", word: "Happy new year, old man." }; assert.ok(checkMessage(g).message); assert.ok(checkMessage({ ...g, word: "You are a dick." }).error); });
+test("he never tells the same joke twice in one night", async () => {
+  const old = ["Happy New Year, Kiritimati. My top button just rolled away."]; assert.equal(repeated("Happy New Year, Chatham Islands. My top button just rolled away!", old), "My top button just rolled away!");
+  assert.equal(repeated("Happy New Year, Kiritimati. My left cuff has left.", old), null); assert.equal(repeated("I am here.", ["I am here."]), null, "three words are not a joke yet");
+  const m = NIGHT[30], w = wear(m.at), asked = [], ask = async (q) => (asked.push(q), { before: "Chicago. I left a cuff somewhere and it has not written.", after: asked.length > 1 ? "Happy New Year, Chicago. Mind the cuff." : "Happy New Year, Chicago. My top button just rolled away.", diary: "Lost a cuff." });
+  const s = await write({ m, place: { facts: [] }, w, guests: [], diary: [], earlier: old }, { ask, pause: 1 }); assert.equal(s.after, "Happy New Year, Chicago. Mind the cuff."); assert.match(s.log[0].bad[0], /already said/);
+});

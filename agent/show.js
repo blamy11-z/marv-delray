@@ -12,9 +12,9 @@ export const ON_AIR = 10; // messages said live at one midnight; every message s
 const COUNT = ["Ten.", "Nine.", "Eight.", "Seven.", "Six.", "Five.", "Four.", "Three.", "Two.", "One."];
 
 /** The part that can be made ten minutes early: the script, and his voice for it. */
-export async function prepare(n, { guests = [], diary = [], keep, ...o } = {}) {
+export async function prepare(n, { guests = [], diary = [], earlier = [], keep, ...o } = {}) {
   const m = NIGHT[n - 1], place = PLACES.find((p) => p.n === n), w = wear(m.at);
-  const script = await write({ m, place, w, guests, diary }, o);
+  const script = await write({ m, place, w, guests, diary, earlier }, o);
   const v = w.voice, [before, after, ...count] = await Promise.all([say(script.before, v, o), say(script.after, v, o), ...COUNT.map((c) => say(c, v, { ...o, keep }))]);
   return { m, w, script, sound: { before, after, count } };
 }
