@@ -26,6 +26,7 @@ What people wrote never reaches the model that writes his jokes. It is read out 
 - **One Sprite, no keys on it.** `agent/gateway.js` asks `sprite.internal` which connectors this Sprite may use and calls them through the gateway. Gemini writes, Deepgram speaks, Box keeps the copies.
 - **Two automations,** one for December 31 and one for January 1, run `agent/tick.js` at 5, 20, 35 and 50 minutes past the hour. Every midnight on Earth falls on a quarter hour, so that is always ten minutes before one. The command stays until the midnight is over and lets the Sprite go back to sleep.
 - **A service** runs `agent/server.js`: the site, the messages, the show. It is one process on plain Node, no packages.
+- **A spare for everything.** If Gemini is silent he waits, asks other models, and then uses his own old lines. If Deepgram is silent, the ten numbers and those lines are on the disk already, recorded before the night (`scripts/stock.js`), so the clock is never late. The archive says when a line was a spare one.
 - **The disk** is his memory. Messages, diary and recordings are files, written beside and then renamed, so a restart in the middle of the night loses nothing.
 
 ## Run it

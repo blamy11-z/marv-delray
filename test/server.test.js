@@ -12,15 +12,16 @@ import { host as makeHost, LAST_CALL } from "../agent/host.js";
 import { household, serve } from "../agent/server.js";
 import { ffmpeg, say } from "../agent/voice.js";
 import { NIGHT } from "../agent/night.js";
+import { stock } from "../agent/show.js";
 import { examples } from "../scripts/examples.js";
 
 const wav = (loud = 9000, s = 0.5) => { const n = Math.round(s * 24000), b = Buffer.alloc(44 + n * 2); b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(24000, 24); b.writeUInt32LE(48000, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) b.writeInt16LE(Math.round(Math.sin(i / 12) * loud), 44 + i * 2); return b; };
 const speak = async () => wav();
 const DANA = { who: "Dana", city: "Chicago", zone: "America/Chicago", from: "Sam", fromCity: "Tokyo", fromZone: "Asia/Tokyo", word: "Sorry about the lamp.", quiet: false };
 /** A backstage whose clock stands where the test puts it. */
-async function backstage(t, at, { judge = async () => ({ air: true }), ...limits } = {}) {
+async function backstage(t, at, { judge = async () => ({ air: true }), voice = speak, line = "Chicago. I left a cuff in Denver and it has not written.", ...limits } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "marv-")), clock = { t: at, speed: 1, rehearsal: true, now() { return this.t; }, real: (x) => x }, store = openStore(dir);
-  const host = makeHost({ store, clock, speak, judge, log() {}, ask: async () => ({ before: "Chicago. I left a cuff in Denver and it has not written.", after: "Happy New Year, Chicago. Mind the cuff.", diary: "Lost a cuff." }) });
+  const host = makeHost({ store, clock, speak: voice, judge, log() {}, ask: async () => ({ before: line, after: "Happy New Year, Chicago. Mind the cuff.", diary: "Lost a cuff." }) });
   const s = serve({ store, host, clock, ...limits }); await new Promise((r) => s.listen(0, "127.0.0.1", r)); t.after(() => s.close());
   const base = `http://127.0.0.1:${s.address().port}`, call = async (p, o) => { const r = await fetch(base + p, o); return { code: r.status, body: await r.json().catch(() => null), type: r.headers.get("content-type") }; };
   return { base, dir, clock, store, host, call, send: (g, ip = "203.0.113.9") => call("/api/messages", { method: "POST", headers: { "Content-Type": "application/json", ...(ip ? { "Fly-Client-IP": ip } : {}) }, body: JSON.stringify(g) }) };
@@ -140,4 +141,24 @@ test("whoever leaves in the middle of a recording takes the open file with him",
   b.store.write("shows/31.mp3", Buffer.alloc(8_000_000)); b.store.write("shows/31.json", { n: 31, city: "Chicago", zero: 20, seconds: 40, parts: [{ at: 900, for: 1, kind: "before", text: "x" }] }); b.clock.t = CHICAGO.at + 1000;
   await Promise.all(Array.from({ length: 12 }, () => new Promise((ok, no) => { const r = http.get(`${b.base}/sound/31.mp3`, (res) => { res.once("data", () => { r.destroy(); ok(); }); }); r.on("error", () => ok()); setTimeout(no, 5000).unref(); })));
   await until(() => open.size === 0); assert.equal(open.size, 0);
+});
+
+test("a voice service that is away for the whole ten minutes does not stop the countdown", async (t) => {
+  let away = false; const voice = async () => { if (away) throw new Error("503"); return wav(); };
+  const b = await backstage(t, CHICAGO.at - 4 * 60_000, { voice, line: "Chicago. I left a cuff on the floor and it has not written." }), keep = b.store.path("count");
+  assert.equal(await stock({ keep, speak: voice }), 38);
+  const g = (await b.send(DANA)).body; await until(() => b.store.get(g.id).air !== undefined);
+  away = true; b.clock.t = CHICAGO.at - 120_000; await b.host.getReady(CHICAGO); // too late to wait for the voice
+  b.clock.t = CHICAGO.at - 60_000; await b.host.goOnAir(CHICAGO);
+  const s = b.store.show(31); assert.equal(s.spare, true); assert.equal(s.parts.filter((p) => p.kind === "count").length, 10); assert.equal(s.parts.filter((p) => p.kind === "message").length, 0); assert.match(s.log.at(-1).bad[0], /voice did not answer/);
+  away = false; b.clock.t = CHICAGO.at + 60_000; await b.host.catchUp();
+  assert.ok(b.store.has(`said/${g.id}.mp3`), "the message is made up for as soon as the voice is back");
+});
+
+test("one message that cannot be spoken does not hold up the others", async (t) => {
+  const voice = async (text) => { if (text.includes("Broken")) throw new Error("503"); return wav(); };
+  const b = await backstage(t, CHICAGO.at - 4 * 60_000, { voice, line: "Chicago. I left a cuff on the floor and it has not written." });
+  const a = (await b.send(DANA)).body, x = (await b.send({ ...DANA, who: "Broken" })).body; await until(() => [a, x].every((g) => b.store.get(g.id).air !== undefined));
+  await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 60_000; await b.host.goOnAir(CHICAGO);
+  const s = b.store.show(31); assert.equal(s.spare, false); assert.equal(s.parts.filter((p) => p.kind === "message").length, 1); assert.equal(s.more, 1);
 });

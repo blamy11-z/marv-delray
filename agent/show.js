@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { NIGHT } from "./night.js";
 import { wear } from "./wear.js";
-import { write } from "./script.js";
+import { spare, write } from "./script.js";
 import { record, say } from "./voice.js";
 import { bell, lay, seconds } from "./sound.js";
 import { said } from "../web/js/words.js";
@@ -11,17 +11,34 @@ export const PLACES = JSON.parse(readFileSync(new URL("../data/places.json", imp
 export const ON_AIR = 10; // messages said live at one midnight; every message still gets its own recording
 const COUNT = ["Ten.", "Nine.", "Eight.", "Seven.", "Six.", "Five.", "Four.", "Three.", "Two.", "One."];
 
-/** The part that can be made ten minutes early: the script, and his voice for it. */
+/** The three things he says at every midnight. The numbers and the spare lines are kept as clean recordings in `keep`. */
+const voiced = ({ before, after, spare }, v, { keep, ...o }) => { const k = { ...o, keep }, own = spare ? k : o; return Promise.all([say(before, v, own), say(after, v, own), ...COUNT.map((c) => say(c, v, k))]); };
+/** Records the numbers and the spare lines of the whole night ahead of time, so that a silent voice service cannot stop the clock. */
+export async function stock({ keep, log = () => {}, ...o }) {
+  let lost = 0; for (const m of NIGHT) { const w = wear(m.at); await voiced({ ...spare({ m, w }), spare: true }, w.voice, { ...o, keep }).catch((e) => { lost++; log(`${m.city}: ${e.message.slice(0, 120)}`); }); }
+  return NIGHT.length - lost;
+}
+
+/**
+ * The part that can be made ten minutes early: the script, and his voice for it. While there is `patience` left a silent voice is
+ * asked again. After that he takes the spare lines, which are on the disk already.
+ */
 export async function prepare(n, { guests = [], diary = [], earlier = [], keep, ...o } = {}) {
   const m = NIGHT[n - 1], place = PLACES.find((p) => p.n === n), w = wear(m.at);
-  const script = await write({ m, place, w, guests, diary, earlier }, o);
-  const v = w.voice, [before, after, ...count] = await Promise.all([say(script.before, v, o), say(script.after, v, o), ...COUNT.map((c) => say(c, v, { ...o, keep }))]);
+  const t0 = Date.now(), { patience = 0, pause = 8000 } = o; let script = await write({ m, place, w, guests, diary, earlier }, o), sounds = null;
+  while (!sounds) try { sounds = await voiced(script, w.voice, { ...o, keep }); } catch (e) {
+    if (Date.now() - t0 + pause < patience) { await new Promise((r) => setTimeout(r, pause)); continue; }
+    if (script.spare) throw e;
+    script = { ...spare({ m, w }), spare: true, log: [...script.log, { after: Math.round((Date.now() - t0) / 100) / 10, bad: [`the voice did not answer: ${String(e.message).slice(0, 120)}`] }] };
+  }
+  const [before, after, ...count] = sounds;
   return { m, w, script, sound: { before, after, count } };
 }
 /** The last part, made about a minute before midnight, when everybody who is coming has come. */
 export async function finish({ m, w, script, sound }, { guests = [], voices, ...o } = {}) {
-  const live = guests.filter((g) => !g.quiet).slice(0, ON_AIR), more = guests.length - live.length;
-  const lines = await Promise.all(live.map((g) => voices?.get(g.id) ?? say(said(g), w.voice, o)));
+  // a message he could not record in time stays off the show and is made up for later; it never holds up the countdown
+  const wish = guests.filter((g) => !g.quiet).slice(0, ON_AIR), got = await Promise.all(wish.map(async (g) => voices?.get(g.id) ?? say(said(g), w.voice, o).catch(() => null)));
+  const live = wish.filter((_, i) => got[i]), lines = got.filter(Boolean), more = guests.length - live.length;
   const pieces = [{ at: -11.2 - seconds(sound.before), sound: sound.before, text: script.before, kind: "before" }];
   sound.count.forEach((x, i) => pieces.push({ at: i - 10, sound: x, text: String(10 - i), kind: "count" }));
   pieces.push({ at: 0, sound: bell(), kind: "bell" }, { at: 0.75, sound: sound.after, text: script.after, kind: "after" });
