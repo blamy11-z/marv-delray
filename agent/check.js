@@ -21,6 +21,8 @@ const PLACE = new RegExp(`(?<![\\p{L}\\p{M}])(?:${PLACES.map((p) => p.replace(/[
  * @param ctx  { n, city, country, left, hour, facts:[text], guests:[{who,from,word}], diary:[text], max, needCity }
  * @returns a list of reasons why not. Empty means it may go on air.
  */
+/** He may count what hangs on him up to four, "two sleeves" or "my third button": that is his own jacket and not a claim about the world. */
+const OWN = /(?<!-|ty\s|hundred\s|hundred and\s)\b(?:two|three|four|second|third|fourth)\s+(?:(?:more|other|loose|small|gold|tired|good|last|top|of my|of the)\s+){0,2}(?:sequins?|buttons?|threads?|stitch(?:es)?|sleeves?|cuffs?|lapels?|shoulders?|pockets?|seams?)\b|\btwo of us\b/gi;
 export function check(text, ctx) {
   const bad = [], t = (text ?? "").trim(); if (!t) return ["it is empty"];
   const max = ctx.max ?? 60; if (wordsOf(t) > max) bad.push(`it is ${wordsOf(t)} words long, the limit is ${max}`);
@@ -35,7 +37,8 @@ export function check(text, ctx) {
   for (const [p] of t.replaceAll("’", "'").matchAll(PLACE)) if (!known.replaceAll("’", "'").includes(p)) bad.push(`it names ${p}, which is not in the notes`);
   const ok = new Set([ctx.n, ctx.n - 1, NIGHT.length - ctx.n, NIGHT.length - ctx.n + 1, NIGHT.length, HOURS, Math.floor(ctx.hour), Math.round(ctx.hour), Math.ceil(ctx.hour), Math.round(HOURS - ctx.hour), ctx.left, SEQUINS, SEQUINS - ctx.left, 2026, 2027, (ctx.guests ?? []).length, ...[...(ctx.facts ?? []), ...(ctx.diary ?? []), ...(ctx.guests ?? []).map((g) => g.word ?? "")].flatMap(numbers)]);
   const near = (v) => [ctx.left, SEQUINS - ctx.left].some((x) => v >= 100 && v % 100 === 0 && Math.abs(x - v) < 100); // "about a thousand sequins"
-  for (const v of numbers(t)) if (!ok.has(v) && !near(v)) bad.push(`it says the number ${v}, which is not in the notes`);
+  const facts = (ctx.facts ?? []).join(" "); if (/\bhalf\b|\bthirty\b|\b30\b/i.test(facts)) ok.add(30); if (/\b(?:three[- ])?quarters?\b|\b45\b/i.test(facts)) { ok.add(45); ok.add(15); } // clocks that stand half an hour apart may be called thirty minutes
+  for (const v of numbers(t.replace(OWN, " "))) if (!ok.has(v) && !near(v)) bad.push(`it says the number ${v}, which is not in the notes`);
   return [...new Set(bad)];
 }
 

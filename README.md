@@ -13,7 +13,7 @@ Made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
 | When | What |
 | --- | --- |
 | 10 minutes before | A Sprites automation wakes the Sprite. Marv reads his notes: the city, up to three sourced facts, how many hours he has been awake, how many sequins are left, his own diary from earlier cities. |
-| a few seconds later | Gemini writes the greeting. `agent/check.js` reads it. A number, a country, a state or a big city that is not in the notes, a rude word, or a hint that he is human sends it back with the reason. After three refusals, or when the model stays silent, he uses spare lines written in advance, and the archive says so. |
+| a few seconds later | Gemini writes the greeting. `agent/check.js` reads it. A number, a country, a state or a big city that is not in the notes (he may count his own buttons, up to four), a rude word, or a hint that he is human sends it back with the reason. After three refusals, or when the model stays silent, he uses spare lines written in advance, and the archive says so. |
 | right after | Deepgram gives him a voice. `agent/wear.js` ages it: lower, slower, more grit, by the hour. |
 | 75 seconds before | The list of messages closes. Every message gets its own recording. Ten go on the show. |
 | about 40 seconds before | One sound file with a known zero is handed to every open page, so all of them say "one" in the same second. The messages in it, words and sound, are held back until zero. |

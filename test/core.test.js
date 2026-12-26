@@ -74,3 +74,8 @@ test("he never tells the same joke twice in one night", async () => {
   const m = NIGHT[30], w = wear(m.at), asked = [], ask = async (q) => (asked.push(q), { before: "Chicago. I left a cuff somewhere and it has not written.", after: asked.length > 1 ? "Happy New Year, Chicago. Mind the cuff." : "Happy New Year, Chicago. My top button just rolled away.", diary: "Lost a cuff." });
   const s = await write({ m, place: { facts: [] }, w, guests: [], diary: [], earlier: old }, { ask, pause: 1 }); assert.equal(s.after, "Happy New Year, Chicago. Mind the cuff."); assert.match(s.log[0].bad[0], /already said/);
 });
+test("he may count his own buttons, but nothing else", () => {
+  const ctx = { n: 13, city: "Yangon", country: "Myanmar", left: 2485, hour: 9, facts: ["Yangon's clocks stand half an hour off most of the world."], guests: [], diary: [] }, no = (t) => assert.match(check(t, ctx).join(), /the number/, t);
+  for (const t of ["Yangon. My third button left with two loose threads.", "Yangon. Two sleeves, two of my cuffs, one plan.", "Yangon. Your clocks are thirty minutes off. That makes two of us."]) assert.deepEqual(check(t, ctx), [], t);
+  no("Yangon. We are thirty-two sequins lighter."); no("Yangon. We are forty two sequins lighter."); no("Yangon. I lost a hundred and two buttons."); no("Yangon. Three temples stand here."); no("Yangon. I have two brothers."); no("Yangon. It took five buttons."); no("Yangon. Forty-five minutes off."); no("Yangon. After my third divorce I stopped.");
+});

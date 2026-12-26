@@ -111,7 +111,7 @@ export async function write(show, { ask = gemini, tries = 3, patience = 0, pause
     for (const g of guests) if ([g.who, g.from].some((x) => x && s.diary?.includes(x))) bad.push("diary: it has a person's name");
     for (const k of ["before", "after", "diary"]) { const twice = repeated(s[k], k === "diary" ? diary : earlier); if (twice) bad.push(`${k}: he already said “${twice}” tonight, say something else`); }
     log.push({ after: after(), before: s.before, said: s.after, bad }); if (!bad.length) return { before: s.before.trim(), after: s.after.trim(), diary: s.diary.trim(), model: s.model, log, spare: false };
-    refused++; why = `\n\nYour last try was refused by the checker:\n${bad.map((b) => `- ${b}`).join("\n")}\nWrite a new one that fixes this.`;
+    refused++; why = `\n\nYour last try was refused by the checker:\n${bad.map((b) => `- ${b}`).join("\n")}\nWrite a new one that fixes this. If a number was refused, write it without any number.`;
   }
   return { ...spare(show), log, spare: true };
 }
