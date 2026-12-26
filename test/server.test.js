@@ -124,7 +124,7 @@ test("a household is one address, or half of a long one, and never an address fr
 });
 test("a message we wrote ourselves says so everywhere, and nobody else can claim or lose the mark", async (t) => {
   const b = await backstage(t, CHICAGO.at - 3_600_000); assert.deepEqual(examples(b.store), { added: 12, removed: 0 }); assert.equal(examples(b.store).added, 0, "twice is once");
-  const real = (await b.send({ ...DANA, example: true })).body, maya = b.store.at(31).find((g) => g.who === "Maya"); assert.equal(b.store.get(real.id).example, undefined); b.store.set(maya.id, { air: true }); await until(() => b.store.get(real.id).air);
+  const real = (await b.send({ ...DANA, example: true })).body, maya = b.store.at(31).find((g) => g.who === "Maya"); assert.equal(b.store.get(real.id).example, undefined); await until(() => b.store.get(real.id).air);
   assert.equal((await b.call(`/api/messages/${maya.id}`)).body.example, true); assert.equal((await b.call(`/api/messages/${real.id}`)).body.example, false);
   b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 60_000; await b.host.goOnAir(CHICAGO); b.clock.t = CHICAGO.at + 1;
   const parts = (await b.call("/api/shows/31")).body.parts.filter((p) => p.kind === "message"); assert.deepEqual(parts.map((p) => [/^Maya/.test(p.text), p.example]), [[true, true], [false, false]]);

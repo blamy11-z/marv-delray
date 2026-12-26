@@ -14,7 +14,8 @@ export function examples(store, { remove = false } = {}) {
   for (const x of list) {
     if (have.some((g) => g.who === x.who && g.from === x.from)) continue;
     const c = checkMessage(x); if (c.error) throw new Error(`${x.who}: ${c.error}`);
-    store.add({ ...c.message, n: midnightOf(x.zone).n, late: false, example: true }); added++;
+    store.add({ ...c.message, n: midnightOf(x.zone).n, late: false, example: true, air: true }); // we read them ourselves, no verdict needed
+    added++;
   }
   return { added, removed: 0 };
 }
