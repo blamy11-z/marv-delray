@@ -49,5 +49,8 @@ test("a silent model is asked again while there is time, a wrong one three times
   let asked = 0; const late = async () => { if (++asked < 6) throw new Error("busy"); return good; };
   const a = await write(show, { ask: late, patience: 2000, pause: 5 }); assert.equal(a.spare, false); assert.equal(asked, 6);
   asked = 0; assert.equal((await write(show, { ask: late, pause: 5 })).spare, true); assert.equal(asked, 3, "without time he does not wait");
+  asked = 0; const never = async () => { asked++; throw new Error("busy"); }, dead = await write(show, { ask: never, patience: 112, pause: 25 });
+  assert.equal(dead.spare, true); assert.ok(asked >= 3 && asked <= 6, `${asked} calls, one for every pause and none in between`);
+  asked = 0; assert.ok((await write(show, { ask: never, patience: 120, pause: 2 })).log.length <= 13, "the log stays short");
   asked = 0; const wrong = async () => (asked++, { ...good, before: "Chicago, I counted 9,999 hats." }); assert.equal((await write(show, { ask: wrong, patience: 2000, pause: 5 })).spare, true); assert.equal(asked, 3);
 });
