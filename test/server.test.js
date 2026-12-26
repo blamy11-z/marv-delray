@@ -1,6 +1,9 @@
 // The whole backstage with a fake voice and a fake writer: messages, secrets, limits, and what happens at midnight.
 import test from "node:test";
 import assert from "node:assert/strict";
+import http from "node:http";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { mkdtempSync, existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -129,4 +132,12 @@ test("a message we wrote ourselves says so everywhere, and nobody else can claim
   b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 60_000; await b.host.goOnAir(CHICAGO); b.clock.t = CHICAGO.at + 1;
   const parts = (await b.call("/api/shows/31")).body.parts.filter((p) => p.kind === "message"); assert.deepEqual(parts.map((p) => [/^Maya/.test(p.text), p.example]), [[true, true], [false, false]]);
   assert.deepEqual((await b.call("/api/shows")).body[0].people.map((g) => [g.who, g.example]), [["Maya", true], ["Dana", false]]); assert.equal(examples(b.store, { remove: true }).removed, 12); assert.equal(b.store.count(), 1);
+});
+test("whoever leaves in the middle of a recording takes the open file with him", async (t) => {
+  const b = await backstage(t, CHICAGO.at - 60_000), open = new Set(), was = fs.createReadStream;
+  fs.createReadStream = (...a) => { const r = was(...a); open.add(r); r.on("close", () => open.delete(r)); return r; }; syncBuiltinESMExports();
+  t.after(() => { fs.createReadStream = was; syncBuiltinESMExports(); });
+  b.store.write("shows/31.mp3", Buffer.alloc(8_000_000)); b.store.write("shows/31.json", { n: 31, city: "Chicago", zero: 20, seconds: 40, parts: [{ at: 900, for: 1, kind: "before", text: "x" }] }); b.clock.t = CHICAGO.at + 1000;
+  await Promise.all(Array.from({ length: 12 }, () => new Promise((ok, no) => { const r = http.get(`${b.base}/sound/31.mp3`, (res) => { res.once("data", () => { r.destroy(); ok(); }); }); r.on("error", () => ok()); setTimeout(no, 5000).unref(); })));
+  await until(() => open.size === 0); assert.equal(open.size, 0);
 });

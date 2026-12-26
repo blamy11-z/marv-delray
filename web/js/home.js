@@ -74,13 +74,13 @@ const why = (b) => { const t = b.replace(/^(before|after|diary): /, ""); return 
 near($(".log"), async () => {
   const d = await example, log = $(".log"), drafts = d.log.filter((l) => l.before), before = (s) => `−${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
   const row = (t, h, body, cls = "") => log.append(el("li", { className: cls }, el("time", { textContent: t }), el("b", { textContent: h }), body)), p = (...k) => el("p", {}, ...k), q = (t) => el("q", { textContent: t });
-  row(before(600), `Wakes up for ${d.city}`, p(`Reads his notes: midnight ${d.n} of 38, ${Math.floor(d.hour)} hours awake, ${nf(d.left)} sequins left, ${d.facts === 1 ? "one true fact" : `${["no", "one", "two", "three"][d.facts]} true facts`} about the city, and his diary from earlier tonight.`));
+  row(before(600), `Wakes up for ${d.city}`, p(`Reads his notes: midnight ${d.n} of 38, ${Math.floor(d.hour)} hours awake, ${nf(d.left)} sequins left, ${d.facts === 1 ? "one true fact" : `${["no", "one", "two", "three"][d.facts]} true facts`} about the city${d.n % 3 ? "" : ", his diary from earlier tonight"}, and one idea to start from: `, d.idea ? q(d.idea) : "none."));
   drafts.forEach((l, i) => row(before(600 - l.after), l.bad.length ? "A draft is refused" : drafts.length > 1 ? "The next one passes" : "Writes, and it passes", p(l.wrong && l.before.includes(l.wrong) ? el("q", {}, l.before.split(l.wrong)[0], el("s", { textContent: l.wrong }), l.before.split(l.wrong).slice(1).join(l.wrong)) : q(l.before), l.bad.length ? el("span", { textContent: ` ${why(l.bad[0])}` }) : null), l.bad.length ? "no" : ""));
+  row(before(600 - drafts.at(-1).after), "Writes in his diary", p(q(d.diary)));
   row(before(600 - d.ready), "Has his voice", p(`Deepgram reads it. Then code makes it ${Math.abs(d.voice.semitones).toFixed(1)} semitones lower and ${Math.round((1 - d.voice.tempo) * 100)} percent slower, because it is hour ${Math.floor(d.hour)}.`));
   row(before(75), "Closes the list", p("Everybody who left a message for this midnight gets a separate recording. What they wrote never reaches the model that writes his jokes."));
   const canvas = el("canvas", { className: "wave" }), b = el("button", { className: "play", type: "button" }), time = el("span", { className: "mono" }), cell = el("div", {}, p(q(d.after)), el("div", { className: "player" }, b, canvas, time));
   row("0:00", "Midnight", cell, "air");
-  row(`+${before(d.seconds - d.zero).slice(1)}`, "Writes in his diary", p(q(d.diary)));
   const mmss = (t) => `0:${String(Math.max(0, Math.round(t))).padStart(2, "0")}`; time.textContent = mmss(d.seconds); let draw = () => {};
   const a = player(b, { src: d.sound, name: `midnight in ${d.city}`, at(t, on) { draw(on ? t : 0); time.textContent = mmss(on ? d.seconds - t : d.seconds); } });
   draw = wave(canvas, d.peaks, d.seconds, (t) => a.seek(t));

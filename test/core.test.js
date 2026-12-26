@@ -4,7 +4,8 @@ import { NIGHT, START, END, HOURS, SEQUINS, EVERY, clock, fallen, last, midnight
 import { spare, write } from "../agent/script.js";
 import { STAGES, filters, wear } from "../agent/wear.js";
 import { numbers } from "../agent/numbers.js";
-import { check, checkMessage, repeated } from "../agent/check.js";
+import { PLACES } from "../agent/show.js";
+import { check, checkMessage, repeated, worn } from "../agent/check.js";
 
 test("there are exactly 38 different midnights, 26 hours from first to last", () => {
   assert.equal(NIGHT.length, 38); assert.equal(new Set(NIGHT.map((m) => m.at)).size, 38); assert.equal(HOURS, 26);
@@ -78,4 +79,19 @@ test("he may count his own buttons, but nothing else", () => {
   const ctx = { n: 13, city: "Yangon", country: "Myanmar", left: 2485, hour: 9, facts: ["Yangon's clocks stand half an hour off most of the world."], guests: [], diary: [] }, no = (t) => assert.match(check(t, ctx).join(), /the number/, t);
   for (const t of ["Yangon. My third button left with two loose threads.", "Yangon. Two sleeves, two of my cuffs, one plan.", "Yangon. Your clocks are thirty minutes off. That makes two of us."]) assert.deepEqual(check(t, ctx), [], t);
   no("Yangon. We are thirty-two sequins lighter."); no("Yangon. We are forty two sequins lighter."); no("Yangon. I lost a hundred and two buttons."); no("Yangon. Three temples stand here."); no("Yangon. I have two brothers."); no("Yangon. It took five buttons."); no("Yangon. Forty-five minutes off."); no("Yangon. After my third divorce I stopped.");
+});
+test("a typed heart and two years are not a link and not a phone number", () => {
+  const g = (word) => checkMessage({ who: "Dana", city: "Chicago", zone: "America/Chicago", from: "Sam", fromCity: "Tokyo", fromZone: "Asia/Tokyo", word }).error;
+  for (const w of ["I love you <3", "<33", "Best years: 2019 - 2026"]) assert.equal(g(w), undefined, w);
+  for (const w of ["call 312 555 0142", "<b>hi</b>", "<script", "see a.com", "2019 - 2026 5550142 now"]) assert.match(g(w), /No links/, w);
+});
+test("what he has talked about too often rests for a while", () => {
+  assert.deepEqual(worn(["My button left.", "Two buttons.", "The hem.", "Nothing."]), ["button"]); assert.deepEqual(worn(["My button left.", "Two buttons.", "a", "b", "c", "d"]), []);
+  for (const p of PLACES) assert.ok(p.idea?.length > 60, p.city); assert.equal(new Set(PLACES.map((p) => p.idea)).size, 38);
+});
+test("he may use the idea, but not read it aloud", () => {
+  const p = PLACES[19], ctx = { n: 20, city: p.city, country: p.country, idea: p.idea, facts: p.facts.map((f) => f.text), left: 1900, hour: 14, guests: [], diary: [] };
+  assert.match(check("Tehran, hello. You finish it anyway, out of respect, and it turns out to be a compliment.", ctx).join(), /copies/);
+  assert.deepEqual(check("Tehran, I’ve lost the start of this sentence. I’m finishing it for you all the same.", ctx), []);
+  assert.match(check("Tehran is hard to say through a dry throat.", ctx).join(), /no body/);
 });

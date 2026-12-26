@@ -83,7 +83,7 @@ function frame() {
   follow(trial ? null : on);
   if (after && !trial && on.s.held && !on.s.asked) { on.s.asked = true; ask(`/api/shows/${on.m.n}`).then((s) => full.set(on.m.n, s), () => setTimeout(() => (on.s.asked = false), 1000)); } // the messages are readable from zero on
   if (on && loud(on.s.peaks, on.t) > 0.16 && performance.now() - lit > 130) { lit = performance.now(); j.talk(0.3 + loud(on.s.peaks, on.t)); }
-  const p = Math.min(1, Math.max(0, ((trial ? trial.m.at : t) - START) / (END - START))), lost = Math.round(p * SEQUINS);
+  const p = Math.min(1, Math.max(0, ((trial ? trial.m.at : t) - START) / (END - START))), lost = Math.floor(p * SEQUINS + 1e-6);
   scale.style.setProperty("--p", p); if (Math.abs(lost - j.lost) >= 1) { j.set(lost, Math.abs(lost - j.lost) > 40); j.redraw(); }
   for (const m of NIGHT) m.el.classList.toggle("past", m.at <= (trial ? trial.m.at : t));
   const key = `${mode}${next?.n ?? 0}${shows.size}`; if (key !== listed) { listed = key; lists(); yours(); }

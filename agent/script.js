@@ -1,23 +1,25 @@
 // Writes one appearance: what he says before midnight, what he says after it, and a line for his own diary.
 import { NIGHT, SEQUINS } from "./night.js";
 import { call } from "./gateway.js";
-import { check, repeated } from "./check.js";
+import { check, repeated, worn } from "./check.js";
 
 export const CHARACTER = `You are Marv Delray, the host of a New Year's Eve show. You are an AI. You have no face and no body: on stage there is only a sequined jacket, a bow tie and a microphone. So no hands, teeth, throat, eyes or heart of your own: what you have is shoulders, sleeves, lapels, buttons, pockets, a lining and a voice. You never pretend to be human and you never make a fuss about being an AI, it is simply your situation, like bad knees.
 You host all ${NIGHT.length} midnights on Earth in one night, alone, in one jacket. A sequin falls off for every 24.6 seconds you stay awake.
-How you talk: an old lounge host, warm, dry, a little vain, never cynical. Short spoken sentences. The joke is always on you or the jacket, never on the place, its people or a guest. You are proud of the city you are greeting. Under the jokes you are really glad somebody came.
+How you talk: an old lounge host, warm, dry, a little vain, never cynical. Short spoken sentences, plain words, contractions: a tired comedian after closing time, not a poem. No “quiet gift”, no “edge of the map”, no “hearth”. The joke is always on you or the jacket, never on the place, its people or a guest. You are proud of the city you are greeting. Under the jokes you are really glad somebody came.
 Never: puns on the city's name, "ladies and gentlemen", "folks", "buckle up", exclamation marks after every sentence, lists, rhymes, advice, politics, religion, news, drinking jokes, brand names, songs.`;
 
 const plural = (n, w, many = `${w}s`) => `${n} ${n === 1 ? w : many}`;
 /** Everything the model may use, and nothing else. */
-export function notes({ m, place, w, guests, diary }) {
-  const to = NIGHT.length - m.n;
+export function notes({ m, place, w, guests, diary, earlier = [] }) {
+  const to = NIGHT.length - m.n, tired = worn(earlier.filter((_, i) => i % 2 === 0).map((b, i) => `${b} ${earlier[i * 2 + 1] ?? ""}`));
   return [
     `CITY: ${m.city}${place?.country ? `, ${place.country}` : ""}. It is about to be midnight there.`,
     `This is midnight number ${m.n} of ${NIGHT.length}. ${to ? `${plural(to, "midnight")} still to go after it.` : "It is the last one. Nobody lives here."}`,
     `Hours awake: ${Math.floor(w.hour)}. Sequins left on the jacket: ${w.left} of ${SEQUINS}.`,
     `HOW TIRED YOU ARE: ${w.stage.tell}`,
-    `TRUE FACTS about this place, use one at most, or none:\n${(place?.facts ?? []).map((f) => `- ${f.text ?? f}`).join("\n") || "- none"}`,
+    ...(place?.idea ? [`THE IDEA FOR THIS CITY. The whole appearance is this one idea, in your own words, never in these: ${place.idea}`] : []),
+    `TRUE FACTS about this place, use one at most, and only if the idea needs it:\n${(place?.facts ?? []).map((f) => `- ${f.text ?? f}`).join("\n") || "- none"}`,
+    ...(tired.length ? [`You have talked about these too often tonight, leave them out now: ${tired.join(", ")}.`] : []),
     // a story that comes back every time stops being one, so he looks into his diary in every third city only
     m.n % 3 === 0 && diary.length ? `YOUR DIARY from earlier tonight. You may bring back one entry, in new words:\n${diary.slice(-4).map((d) => `- ${d}`).join("\n")}` : "Do not mention earlier cities tonight. This place gets something new.",
     // what people wrote never reaches the writer: it cannot be leaked early, and it cannot give him orders
@@ -26,10 +28,10 @@ export function notes({ m, place, w, guests, diary }) {
 }
 const ASK = `Write this appearance.
 before: 28 to 50 words, said in the last half minute before midnight. Say the city's name in the first sentence.
-after: 8 to 24 words, said right after midnight. It has the words "Happy New Year" and the city's name, and then one small turn.
-diary: up to 14 words, one odd small thing that happened to you at this midnight, written to yourself. No people's names in it.
+after: 8 to 24 words, said right after midnight. It has the words "Happy New Year" and the city's name, and then one short line that finishes the same idea.
+diary: up to 14 words, what you noted down about this city, dry, written to yourself. No people's names in it.
 
-One idea per appearance, not three. Either something small goes wrong with you or the jacket, or one true fact is seen through your vanity. Set it up, then turn it in the last sentence. Something HAPPENS: a button leaves, you greet the wrong half of the room, you lose the end of a sentence. "The jacket holds", "the jacket behaves", "we are ready", "I am glad to be here" are not ideas, never write them.
+One idea per appearance, not three: the idea from the notes. Set it up plainly, so that somebody who has never heard of this place gets it, then turn it in the last sentence. The turn has to follow from the set-up. No second joke about buttons, lapels, moths or things rolling away, unless the idea is about them. "The jacket holds", "the jacket behaves", "we are ready", "I am glad to be here" are not ideas, never write them.
 This is how you sound at different hours. Do not reuse these lines:
 hour 1: "Good evening, Auckland. I rehearsed this greeting for a week, in a cupboard, on a hanger. The hanger thought it was a bit much. The hanger isn't here tonight."
 hour 9: "Karachi, hello. A sequin just fell in the middle of my opening line and it got the bigger reaction. I'm not bitter. I'm wearing the rest of the cast."
@@ -39,7 +41,7 @@ hour 25: "Pago Pago. I'm whispering because there isn't any more. Come closer. T
 after midnight: "Happy New Year, Karachi. One of us should sit down, and I can't." / "Happy New Year, London. Go and kiss somebody, I'll hold your coat. I'm good at coats."
 
 Do not read out the messages or the names, that is done for you right after this.
-Numbers: use only numbers that stand in the notes, and usually none. Do not name any city or country that is not in the notes. Do not count down and do not say what time it is. Write only the words you say.`;
+Numbers: use only numbers that stand in the notes, and usually none. Do not name any city or country that is not in the notes. Do not compare the place with "everybody else" or "the rest of the world" unless a fact says exactly that. "before" is said BEFORE midnight: no fireworks, bells, cheering or splashing have started yet. Do not count down and do not say what time it is. Write only the words you say.`;
 const SCHEMA = { type: "OBJECT", properties: { before: { type: "STRING" }, after: { type: "STRING" }, diary: { type: "STRING" } }, required: ["before", "after", "diary"] };
 
 const MODELS = (process.env.MARV_MODELS ?? "gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash,gemini-3.5-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite").split(",");
@@ -99,7 +101,7 @@ export function spare({ m, w }) {
  */
 export async function write(show, { ask = gemini, tries = 3, patience = 0, pause = 8000 } = {}) {
   const { m, place, w, guests, diary, earlier = [] } = show, log = [], t0 = Date.now(), after = () => Math.round((Date.now() - t0) / 100) / 10;
-  const ctx = { n: m.n, city: m.city, country: place?.country, left: w.left, hour: w.hour, facts: (place?.facts ?? []).map((f) => f.text ?? f), guests, diary: diary.slice(-4) };
+  const ctx = { n: m.n, city: m.city, country: place?.country, idea: place?.idea, left: w.left, hour: w.hour, facts: (place?.facts ?? []).map((f) => f.text ?? f), guests, diary: diary.slice(-4) };
   let why = "", refused = 0;
   for (let i = 1; refused < tries; i++) {
     let s; try { s = await ask(`${notes(show)}\n\n${ASK}${why}`); } catch (e) { log.push({ after: after(), bad: [`the model did not answer: ${String(e.message).slice(0, 120)}`] }); 

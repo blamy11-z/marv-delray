@@ -4,6 +4,7 @@
   "city": "Kiritimati",
   "country": "Kiribati",
   "say": "kee-RISS-mass",
+  "idea": "You are early for the first time in your career. No clock in the world is further ahead than this one, and you still managed to be over-rehearsed.",
   "facts": [
    {
     "text": "No clock in the world is further ahead than the one on Kiritimati, fourteen hours past Greenwich time.",
@@ -22,6 +23,7 @@
   "city": "Chatham Islands",
   "country": "New Zealand",
   "say": "CHAT-um Islands",
+  "idea": "About 630 people live here. You have rehearsed all week for exactly nobody, so to you this is a stadium.",
   "facts": [
    {
     "text": "The Chatham Islands run 45 minutes ahead of mainland New Zealand.",
@@ -45,6 +47,7 @@
   "city": "Auckland",
   "country": "New Zealand",
   "say": "",
+  "idea": "The tower outside has better lights than you have. You decide to be gracious about it, and it does not quite work.",
   "facts": [
    {
     "text": "Auckland's Sky Tower hosts fireworks and light shows for New Year's.",
@@ -58,6 +61,7 @@
   "city": "Suva",
   "country": "Fiji",
   "say": "SOO-vah",
+  "idea": "People here splash each other with water at New Year. You are the only one in the room with a label that says dry clean only.",
   "facts": [
    {
     "text": "A Fijian New Year custom is splashing water on friends, family and even strangers.",
@@ -76,6 +80,7 @@
   "city": "Sydney",
   "country": "Australia",
   "say": "",
+  "idea": "This city calls itself the New Year's Eve capital of the world. You recognise the tone, you talk about yourself the same way.",
   "facts": [
    {
     "text": "Sydney has promoted itself as the New Year's Eve capital of the world.",
@@ -89,6 +94,7 @@
   "city": "Adelaide",
   "country": "Australia",
   "say": "",
+  "idea": "The clocks here sit on the half hour. You have come in between two cues all your life and nobody ever named a time zone after it.",
   "facts": [
    {
     "text": "In summer, Adelaide's clocks sit at an odd half hour: UTC plus 10:30.",
@@ -102,6 +108,7 @@
   "city": "Brisbane",
   "country": "Australia",
   "say": "",
+  "idea": "The clocks here stay put all year. You rewrote your opening line all afternoon and you envy a clock that knows its own mind.",
   "facts": [
    {
     "text": "Queensland skips daylight saving, so Brisbane's clocks stay put all year.",
@@ -115,6 +122,7 @@
   "city": "Darwin",
   "country": "Australia",
   "say": "",
+  "idea": "People here race boats made of beer cans. You look down at what you are wearing and feel, for once, among colleagues.",
   "facts": [
    {
     "text": "New Year's Eve is one of the few days a year when fireworks are permitted in Darwin.",
@@ -133,6 +141,7 @@
   "city": "Tokyo",
   "country": "Japan",
   "say": "",
+  "idea": "A temple bell here is struck 108 times. You get one bell, and you were asked to keep it short.",
   "facts": [
    {
     "text": "Japanese temples ring in the New Year by striking a bell, usually 108 times.",
@@ -151,6 +160,7 @@
   "city": "Eucla",
   "country": "Australia",
   "say": "YOO-kluh",
+  "idea": "There is a road sign here that tells everybody to change their clock. You would like a sign like that in front of you: slow down, old jacket ahead.",
   "facts": [
    {
     "text": "Eucla uses an unofficial time zone, UTC plus 8:45.",
@@ -174,6 +184,7 @@
   "city": "Manila",
   "country": "Philippines",
   "say": "",
+  "idea": "Round things mean money here tonight. You are covered in small round gold things, and you are losing them, which makes you the most generous jacket in the room.",
   "facts": [
    {
     "text": "Filipino New Year's Eve tables often carry a dozen round fruits, symbolising coins.",
@@ -197,6 +208,7 @@
   "city": "Bangkok",
   "country": "Thailand",
   "say": "",
+  "idea": "This city's full name is the longest place name in the world. You wanted to say all of it, and then you saw how little time you have.",
   "facts": [
    {
     "text": "Bangkok's full ceremonial name is listed by Guinness as the world's longest place name.",
@@ -215,6 +227,7 @@
   "city": "Yangon",
   "country": "Myanmar",
   "say": "yang-GOHN",
+  "idea": "You catch yourself asking your own jacket whether the last city liked you. It took too long to answer.",
   "facts": [
    {
     "text": "Myanmar's clocks are set on the half hour, at UTC plus 6:30.",
@@ -238,6 +251,7 @@
   "city": "Dhaka",
   "country": "Bangladesh",
   "say": "DAH-kah",
+  "idea": "The rickshaws here are painted so well that UNESCO put them on a list. Nobody has put you on a list. You checked.",
   "facts": [
    {
     "text": "Bangladesh also celebrates the Bengali New Year, every 14 April.",
@@ -261,6 +275,7 @@
   "city": "Kathmandu",
   "country": "Nepal",
   "say": "",
+  "idea": "In 1986 this whole country moved its clocks by 15 minutes. You would like those fifteen minutes back. You would spend them on a chair.",
   "facts": [
    {
     "text": "Nepal's clocks are set to UTC plus 5:45, a rare 45-minute offset.",
@@ -284,6 +299,7 @@
   "city": "Mumbai",
   "country": "India",
   "say": "",
+  "idea": "The train drivers here sound their horns together at midnight. All your life you asked for a brass section.",
   "facts": [
    {
     "text": "At midnight, local train drivers at Mumbai's CSMT station sound their horns together.",
@@ -302,6 +318,7 @@
   "city": "Karachi",
   "country": "Pakistan",
   "say": "",
+  "idea": "You have been greeting the curtain. It was a warm greeting. You turn around and start again, because these people are better than the curtain.",
   "facts": [
    {
     "text": "Crowds in Karachi gather at Seaview beach to welcome the New Year.",
@@ -320,6 +337,7 @@
   "city": "Kabul",
   "country": "Afghanistan",
   "say": "KAH-bool",
+  "idea": "You lost the second half of a sentence somewhere on the way. The clocks here sit on the half hour, so if anybody understands a half, it is this room.",
   "facts": [
    {
     "text": "Afghanistan's clocks are set on the half hour, at UTC plus 4:30.",
@@ -338,6 +356,7 @@
   "city": "Dubai",
   "country": "United Arab Emirates",
   "say": "",
+  "idea": "The fireworks go up from the tallest building in the world. You asked how high your own stage is, and somebody said: it is a rug.",
   "facts": [
    {
     "text": "Dubai's New Year fireworks are launched from the Burj Khalifa, the world's tallest building.",
@@ -351,6 +370,7 @@
   "city": "Tehran",
   "country": "Iran",
   "say": "teh-RAHN",
+  "idea": "You forgot how this sentence began. You finish it anyway, out of respect, and it turns out to be a compliment.",
   "facts": [
    {
     "text": "Iran's clocks are set on the half hour, at UTC plus 3:30.",
@@ -374,6 +394,7 @@
   "city": "Nairobi",
   "country": "Kenya",
   "say": "",
+  "idea": "In Swahili the day is counted from sunrise, so 7 am is hour one. By a clock like that you are not old, you are just badly set.",
   "facts": [
    {
     "text": "In Swahili timekeeping, the day is counted from sunrise, so 7 am is hour one.",
@@ -392,6 +413,7 @@
   "city": "Cairo",
   "country": "Egypt",
   "say": "",
+  "idea": "The national dish here puts pasta, rice and lentils in one bowl and it works. You think of your bow tie together with your jacket, and you feel encouraged.",
   "facts": [
    {
     "text": "Egyptians mark New Year's Eve with fireworks and evening parties with friends and family.",
@@ -410,6 +432,7 @@
   "city": "Paris",
   "country": "France",
   "say": "",
+  "idea": "The name for tonight's dinner here is linked to staying awake. You have been at that dinner all night, and nobody has brought you a plate.",
   "facts": [
    {
     "text": "In France, New Year's Eve, not Christmas, is the time for kissing under mistletoe.",
@@ -433,6 +456,7 @@
   "city": "London",
   "country": "United Kingdom",
   "say": "",
+  "idea": "Once, snow made Big Ben ring in the New Year nine minutes late, and it still counted. That is the kindest thing you have heard all night.",
   "facts": [
    {
     "text": "Big Ben's chimes are broadcast to welcome the New Year across the United Kingdom.",
@@ -451,6 +475,7 @@
   "city": "Azores",
   "country": "Portugal",
   "say": "",
+  "idea": "A pineapple here takes two years in a greenhouse, with somebody looking in on it. You would like to be looked in on.",
   "facts": [
    {
     "text": "The Azores run one hour behind mainland Portugal.",
@@ -469,6 +494,7 @@
   "city": "Nuuk",
   "country": "Greenland",
   "say": "NOOK",
+  "idea": "People here celebrate twice in one evening. You would like to do your first joke of the night again, now that you know what was wrong with it.",
   "facts": [
    {
     "text": "Greenlanders get to celebrate New Year twice: once for Denmark, then again at home.",
@@ -487,6 +513,7 @@
   "city": "Rio de Janeiro",
   "country": "Brazil",
   "say": "",
+  "idea": "Everybody here is dressed in white. You came in gold. Nobody told you, and you can feel two million people being polite about it.",
   "facts": [
    {
     "text": "Brazilians greet the New Year dressed in white and jump seven waves.",
@@ -505,6 +532,7 @@
   "city": "St. John's",
   "country": "Canada",
   "say": "",
+  "idea": "The big voice is gone. You try the small one that was under it, and it turns out it has been saying the true things the whole time.",
   "facts": [
    {
     "text": "Newfoundland's time zone is offset by a half hour, unique in the Americas.",
@@ -518,6 +546,7 @@
   "city": "Halifax",
   "country": "Canada",
   "say": "",
+  "idea": "A city that makes a meat wrap with sweet sauce its official food is not trying to impress anybody. You are finally tired enough to learn that.",
   "facts": [
    {
     "text": "Halifax made the donair, a meat wrap with sweet sauce, its official food.",
@@ -531,6 +560,7 @@
   "city": "New York",
   "country": "United States",
   "say": "",
+  "idea": "In this city the thing that comes down at midnight is the whole show. You have been coming down since the first city, and nobody counted.",
   "facts": [
    {
     "text": "The first Times Square ball, dropped in 1907, weighed 700 pounds.",
@@ -549,6 +579,7 @@
   "city": "Chicago",
   "country": "United States",
   "say": "",
+  "idea": "Railway managers in this city once put the clocks of the continent in order. You have crossed all of them today and you have one shy question: is it late?",
   "facts": [
    {
     "text": "In 1883, Chicago railway managers developed North America's standardised time zones.",
@@ -562,6 +593,7 @@
   "city": "Denver",
   "country": "United States",
   "say": "",
+  "idea": "This city is exactly one mile up. You have been feeling light for some time. You thought it was the sequins.",
   "facts": [
    {
     "text": "Denver is nicknamed the Mile High City: its official elevation is exactly one mile.",
@@ -575,6 +607,7 @@
   "city": "Los Angeles",
   "country": "United States",
   "say": "",
+  "idea": "The flower parade near here stays off Sundays, a rule first made to spare the horses. You did not know show business could be that gentle.",
   "facts": [
    {
     "text": "Nearby Pasadena celebrates New Year's Day with the Rose Parade, a parade of flower floats.",
@@ -593,6 +626,7 @@
   "city": "Anchorage",
   "country": "United States",
   "say": "",
+  "idea": "There can be 1,000 moose around this city in winter. You are down to a whisper anyway, so nobody has to wake them.",
   "facts": [
    {
     "text": "Up to 1,000 moose can be in the Anchorage area in winter.",
@@ -606,6 +640,7 @@
   "city": "Marquesas",
   "country": "French Polynesia",
   "say": "mar-KAY-suss",
+  "idea": "You had something grand prepared. You open it, and all that is in there is thank you.",
   "facts": [
    {
     "text": "The Marquesas run on a half-hour time zone, UTC minus 9:30.",
@@ -624,6 +659,7 @@
   "city": "Honolulu",
   "country": "United States",
   "say": "",
+  "idea": "People here stand in line for rice cakes before New Year. Nobody ever stood in line for you, you thought, and then you look at who is still up.",
   "facts": [
    {
     "text": "In Hawaii, people line up for mochi, a New Year's necessity.",
@@ -642,6 +678,7 @@
   "city": "Pago Pago",
   "country": "American Samoa",
   "say": "PAHNG-oh PAHNG-oh",
+  "idea": "This is one of the last crowds on Earth tonight. There is nothing left on you to show off with, and they stayed, so it was never about that.",
   "facts": [
    {
     "text": "American Samoa is among the last inhabited places on Earth to reach the New Year.",
@@ -660,6 +697,7 @@
   "city": "Baker Island",
   "country": "United States",
   "say": "",
+  "idea": "Nobody lives on this island. The room is empty. You do the show anyway, properly, and thank the empty room for being so quiet.",
   "facts": [
    {
     "text": "Baker Island is uninhabited, so nobody there is waiting up for midnight.",

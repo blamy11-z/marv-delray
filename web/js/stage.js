@@ -48,7 +48,7 @@ export function stage(first) {
 
   function at(v, quick) {
     clearInterval(drip); h = Math.max(0, Math.min(26, v));
-    const n = passed(h), m = NIGHT[n - 1], lost = Math.round(h / 26 * SEQUINS);
+    const n = passed(h), m = NIGHT[n - 1], lost = Math.floor(h / 26 * SEQUINS + 1e-6);
     j.set(lost, quick); j.redraw(); scale.style.setProperty("--p", h / 26);
     scale.setAttribute("aria-valuenow", h.toFixed(1)); scale.setAttribute("aria-valuetext", `Hour ${h.toFixed(1)}, ${m.city}, midnight ${n} of 38`);
     $("[data-left]").textContent = nf(SEQUINS - lost);

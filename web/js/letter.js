@@ -9,7 +9,7 @@ import { loud, player, wave } from "./sound.js";
 const $ = (q) => document.querySelector(q), el = (tag, props = {}) => Object.assign(document.createElement(tag), props), id = location.pathname.split("/")[2];
 const text = (q, t) => { const e = $(q); e.textContent = t ?? ""; e.hidden = !t; };
 const j = stand($(".suit"), { guests: GUESTS, high: 28, spread: 330, label: "Marv’s jacket, with a red stone for this message" });
-const lose = (left) => { j.set(SEQUINS - left, true); j.redraw(); }, nowLeft = () => Math.round(SEQUINS * (1 - Math.min(1, Math.max(0, (showTime() - START) / (END - START)))));
+const lose = (left) => { j.set(SEQUINS - left, true); j.redraw(); }, nowLeft = () => SEQUINS - Math.floor(SEQUINS * Math.min(1, Math.max(0, (showTime() - START) / (END - START))) + 1e-6);
 let g = null, reply = null, wait = 0, tries = 0;
 
 function actions() {
@@ -44,7 +44,7 @@ function ready() {
 function waiting() {
   const ms = until(g.at), clock = $("[data-clock]");
   if (g.late || ms <= 0) {
-    clock.hidden = true; text("[data-state]", g.failed ? "Something went wrong" : "He’s clearing his throat"); text("[data-title]", g.from ? `${g.who}, he’s about to say it.` : `${g.who}, he’s about to say your name.`);
+    clock.hidden = true; text("[data-state]", g.failed ? "Something went wrong" : "He’s at the microphone"); text("[data-title]", g.from ? `${g.who}, he’s about to say it.` : `${g.who}, he’s about to say your name.`);
     text("[data-lead]", g.failed || tries > 20 ? "It’s taking longer than it should. The message is safe, look again in a few minutes." : "A few seconds. He was awake all night."); wait = setTimeout(load, tries++ > 20 ? 15_000 : 1500); return;
   }
   clock.hidden = false; put(clock, ms); wait = setTimeout(waiting, 250);

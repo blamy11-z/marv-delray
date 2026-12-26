@@ -21,7 +21,7 @@ export function ffmpeg(args, input) {
   });
 }
 /** Typographic quotes and names in capitals are for the eye; the voice gets plain text. */
-const spoken = (t) => t.replace(/[“”]/g, "").replace(/’/g, "'").replace(/…/g, "...");
+const spoken = (t) => t.replace(/“<3+”/g, "a heart").replace(/\s*<3+(?!\d)/g, "").replace(/[“”]/g, "").replace(/’/g, "'").replace(/…/g, "...");
 
 /** Three tries, because one lost sentence at midnight cannot be asked for again. */
 async function insist(f) { for (let i = 0; ; i++) try { return await f(i > 0); } catch (e) { if (i === 2) throw e; await new Promise((r) => setTimeout(r, 500 + i * 700)); } }

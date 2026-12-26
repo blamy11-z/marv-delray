@@ -48,11 +48,17 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, everybody
     }
     h["Content-Length"] = b - a + 1; res.writeHead(code, h);
     if (req.method === "HEAD") { res.end(); return true; }
-    const send = (from, to, end) => new Promise((ok) => { const r = createReadStream(path, { start: from, end: to }); r.on("error", () => res.destroy()).on("end", ok).pipe(res, { end }); });
+    /** Whoever leaves in the middle takes the open file with him: over 26 hours a forgotten one for every closed tab would add up. */
+    const send = (from, to, end) => new Promise((ok) => {
+      if (res.destroyed) return ok();
+      const r = createReadStream(path, { start: from, end: to }), stop = () => r.destroy();
+      res.once("close", stop); r.on("error", () => res.destroy()).on("close", () => { res.off("close", stop); ok(); }).pipe(res, { end });
+    });
     if (!hold || b < hold.from) send(a, b, true);
     else (async () => { // the bytes with other people's words stay here until midnight, the player waits for them
       if (a < hold.from) await send(a, hold.from - 1, false);
       while (!hold.over() && !res.destroyed) await new Promise((r) => setTimeout(r, 50));
+      if (res.destroyed) return;
       // somebody may have taken a message back in the meantime: then this is not the recording that was asked for any more
       let same = false; try { const x = statSync(path); same = hold.still() && x.size === s.size && x.mtimeMs === s.mtimeMs; } catch {}
       if (!same) return res.destroy();
@@ -79,7 +85,7 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, everybody
     if (path === "/api/now") return json(res, 200, host.state());
     if (path === "/api/shows") return json(res, 200, host.state().shows.filter(past).map((n) => { const s = store.show(n); return { n, city: s.city, hour: s.hour, left: s.left, seconds: s.seconds, zero: s.zero, before: s.before, after: s.after, diary: s.diary, spare: !!s.spare, people: names(s), more: s.more }; }));
     let m = /^\/api\/shows\/(\d{1,2})$/.exec(path);
-    if (m) { const n = +m[1], s = NIGHT[n - 1] && out(n) && store.show(n), held = s && !past(n); return s ? json(res, 200, { ...s, held, parts: s.parts.filter((p) => !p.id || store.get(p.id)).map(({ id, ...p }) => (id ? { ...p, ...(held ? { text: "" } : {}), example: !!store.get(id).example } : p)), sound: `/sound/${s.n}.mp3?${s.rev ?? 0}` }) : NIGHT[n - 1] && store.show(n) ? json(res, 202, { n, wait: Math.ceil(host.left(NIGHT[n - 1]) - ahead(n) * 1000) }) : json(res, 404, { say: "He hasn’t been there yet." }); }
+    if (m) { const n = +m[1], { log, ...it } = (NIGHT[n - 1] && out(n) && store.show(n)) || {}, s = it.n && it, held = s && !past(n); return s ? json(res, 200, { ...s, held, parts: s.parts.filter((p) => !p.id || store.get(p.id)).map(({ id, ...p }) => (id ? { ...p, ...(held ? { text: "" } : {}), example: !!store.get(id).example } : p)), sound: `/sound/${s.n}.mp3?${s.rev ?? 0}` }) : NIGHT[n - 1] && store.show(n) ? json(res, 202, { n, wait: Math.ceil(host.left(NIGHT[n - 1]) - ahead(n) * 1000) }) : json(res, 404, { say: "He hasn’t been there yet." }); }
     if (path === "/api/messages" && req.method === "POST") {
       const from = req.headers.origin; if (from && (!URL.canParse(from) || new URL(from).host !== req.headers.host)) return json(res, 403, { say: "That came from another page." });
       let b; try { b = await body(req); } catch { return json(res, 400, { say: "He couldn’t read that. Try again." }); }

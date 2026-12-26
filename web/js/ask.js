@@ -33,7 +33,7 @@ function cityField(button, first, box, label) {
     pop.remove(); pop = null; button.setAttribute("aria-expanded", "false"); removeEventListener("pointerdown", outside, true);
     if (back) button.focus();
   }
-  const take = (p) => { field.set(p); close(); };
+  const take = (p) => { field.set(p); field.taken?.(); close(); };
   function light(i, scroll = true) {
     const li = [...pop.querySelectorAll("li")];
     if (!li.length) return;
@@ -116,8 +116,12 @@ export function form(onSay, start = {}) {
   if (start.from) f.from.value = start.from;
   // what was typed survives a reload, in this tab only
   const DRAFT = "marv.draft", typed = ["who", "from", "word"];
-  try { const old = JSON.parse(sessionStorage.getItem(DRAFT)); if (old && !start.who) for (const k of typed) f[k].value = String(old[k] ?? "").slice(0, f[k].maxLength); } catch {}
-  const draft = () => { try { sessionStorage.setItem(DRAFT, JSON.stringify(Object.fromEntries(typed.map((k) => [k, f[k].value])))); } catch {} };
+  try {
+    const old = start.who ? null : JSON.parse(sessionStorage.getItem(DRAFT));
+    if (old) { for (const k of typed) f[k].value = String(old[k] ?? "").slice(0, f[k].maxLength); f.quiet.checked = old.quiet === true; for (const [x, p] of [[city, old.city], [fromCity, old.fromCity]]) if (p?.city && midnightOf(p.zone)) x.set(p); }
+  } catch {}
+  const draft = () => { try { sessionStorage.setItem(DRAFT, JSON.stringify({ ...Object.fromEntries(typed.map((k) => [k, f[k].value])), quiet: f.quiet.checked, city: city.value, fromCity: fromCity.value })); } catch {} };
+  city.taken = fromCity.taken = draft;
   const words = () => { note.textContent = me ? "He says your name at that midnight, and the recording is yours to keep." : f.quiet.checked ? "He records it for that midnight. Only somebody with the link can play it." : "He says it at that midnight, on the show if there’s room. The link you send plays it either way, and it stays."; };
   function set(v) {
     me = v; solo.setAttribute("aria-pressed", v); solo.textContent = v ? "It’s for someone else" : "It’s just for me";
@@ -156,7 +160,7 @@ export function form(onSay, start = {}) {
   $("[data-watch]").addEventListener("click", () => d.close());
   /** `to` is the city it starts with, `alone` is the form for one person. */
   function open({ to, alone } = {}) {
-    if (to) city.set(to); if (alone !== undefined) set(alone);
+    if (to) { city.set(to); draft(); } if (alone !== undefined) set(alone);
     f.hidden = false; $(".receipt").hidden = true; say.textContent = "";
     if (!d.open) d.showModal();
     (!f.who.value ? f.who : !me && !f.from.value ? f.from : me ? f.who : f.word).focus();
