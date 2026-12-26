@@ -38,5 +38,10 @@ export function said(g, { since = 0 } = {}) {
     : `${from} is at this same midnight, thinking of you.`;
   return word.trim() ? `${who}. ${where} ${from} says: ${quote(word)}` : `${who}. ${where} No words, ${from} just wanted you to hear your name.`;
 }
-/** A typed heart is seen and not said. It leaves a gap behind, never nothing: what is checked and what is spoken stay the same words. */
+/** A typed heart is seen and not said. */
 export const unheart = (t) => t.replace(/<3+(?!\d)/g, " ");
+/**
+ * The words as the voice gets them. Typographic quotes and hearts are for the eye: each leaves a gap behind and never glues two
+ * halves together. The check reads the same output, so nothing can be spoken that it has not seen.
+ */
+export const spoken = (t) => unheart(t.replace(/“<3+”/g, "a heart")).replace(/[“”]/g, " ").replace(/’/g, "'").replace(/…/g, "...").replace(/\s+/g, " ").replace(/ (?=[.,!?])/g, "").trim();

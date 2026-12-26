@@ -2,9 +2,9 @@
 import { readFileSync } from "node:fs";
 import { NIGHT, SEQUINS, HOURS, midnightOf } from "./night.js";
 import { numbers } from "./numbers.js";
-import { unheart } from "../web/js/words.js";
+import { spoken, unheart } from "../web/js/words.js";
 
-const RUDE = /\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick(?:s|head)?|cock|pussy|asshole|bastard|whore|slut|nigg\w*|fag\w*|retard\w*|rape\w*|nazi\w*|hitler|suicide|kill (?:your|my|him|her|them)\w*)\b/i;
+const RUDE = /\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|dick(?:s|head)?|cock|pussy|asshole|bastard|whore|slut|nigg\w*|fag\w*|retard\w*|rape\w*|nazi\w*|hitler|suicide|kill\s+(?:your|my|him|her|them)\w*)\b/i;
 const HUMAN = /\b(i am|i'm|i’m|as) (?:just |only )?(?:a |an )?(?:(?:real|actual|living|live|mere|warm|breathing|flesh[- ]and[- ]blood|only) ){0,3}(?:human|person|man|guy)\b|\bnot an? (?:ai|robot|machine)\b|\bmy (?:pulse|heartbeat|blood|doctor|wife|husband|mother|father|childhood)\b/i;
 const BODY = /\bmy (?:own |left |right |two |only )?(?:teeth|tooth|thumbs?|fingers?|fists?|hands?|arms?|wrists?|elbows?|throat|tongue|lips?|mouth|nose|ears?|eyes?|eyelids|face|cheeks?|chin|head|hair|skin|bones|spine|ribs|knees?|legs?|ankles?|toes?|foot|feet|stomach|belly|heart|brain|lungs|breath)\b|\ba tooth\b|\b(?:a|the|this) (?:dry |sore |tired |hoarse )?throat\b/i;
 const STAGE = /[[\]{}<>*_#]|https?:|www\./i;
@@ -71,9 +71,9 @@ export function checkMessage(input) {
   for (const c of g.from ? [g.city, g.fromCity] : [g.city]) if (!c || c.length > 60 || CONTACT.test(c) || !/^[\p{L}\p{M}\d]/u.test(c)) return { error: "That city has signs he can’t read." };
   if (!midnightOf(g.zone) || (g.from && !midnightOf(g.fromZone))) return { error: "He doesn’t know when midnight gets to that city." };
   if ([...g.word].length > 120) return { error: "Keep it to 120 letters. He has 38 of these to do." };
-  if (CONTACT.test(harmless(`${g.who} ${g.from} ${g.word}`))) return { error: "No links, emails or phone numbers, please." };
+  const all = `${g.who} ${g.from} ${g.word}`; if (CONTACT.test(harmless(all)) || CONTACT.test(harmless(spoken(all)))) return { error: "No links, emails or phone numbers, please." };
   const name = (n) => (n === "Dick" ? "" : n); // somebody’s grandfather
-  if (RUDE.test(`${name(g.who)} ${name(g.from)} ${g.city} ${g.fromCity} ${g.word} ${unheart(g.word)}`)) return { error: "He won’t read that one out." };
+  if (RUDE.test(`${name(g.who)} ${name(g.from)} ${g.city} ${g.fromCity} ${g.word} ${spoken(g.word)}`)) return { error: "He won’t read that one out." };
   if (!g.from) Object.assign(g, { fromCity: "", fromZone: "", word: "" });
   return { message: { ...g, quiet: !!input?.quiet && !!g.from } };
 }

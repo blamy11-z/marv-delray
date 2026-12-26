@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { call } from "./gateway.js";
 import { filters } from "./wear.js";
-import { unheart } from "../web/js/words.js";
+import { spoken } from "../web/js/words.js";
 import { RATE, fromPcm, level, peaks, seconds, toPcm, trim } from "./sound.js";
 
 export const VOICE = process.env.MARV_VOICE ?? "aura-2-arcas-en";
@@ -21,8 +21,6 @@ export function ffmpeg(args, input) {
     p.stdin.end(input);
   });
 }
-/** Typographic quotes and names in capitals are for the eye; the voice gets plain text. */
-export const spoken = (t) => unheart(t.replace(/“<3+”/g, "a heart")).replace(/ {2,}/g, " ").replace(/ (?=[.,!?”])/g, "").replace(/[“”]/g, "").replace(/’/g, "'").replace(/…/g, "...");
 
 /** Three tries, because one lost sentence at midnight cannot be asked for again. */
 async function insist(f) { for (let i = 0; ; i++) try { return await f(i > 0); } catch (e) { if (i === 2) throw e; await new Promise((r) => setTimeout(r, 500 + i * 700)); } }
