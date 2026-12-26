@@ -39,3 +39,8 @@ test("the tick stays until the midnight is over", async (t) => {
   const said = []; process.env.MARV_BOX_URL = "http://127.0.0.1:1"; t.after(() => delete process.env.MARV_BOX_URL); await tick({ base: `http://127.0.0.1:${s.address().port}`, pause: 5, log: (x) => said.push(x), store: fresh() });
   assert.equal(said[0], "up for Chicago"); assert.equal(said[1], "Chicago is done"); assert.match(said[2], /^Box: /);
 });
+test("Box may be away for a minute: the wake-up call tries again, and does not try for ever", async (t) => {
+  const s = http.createServer((q, r) => { r.setHeader("Content-Type", "application/json"); r.end(JSON.stringify({ now: NIGHT[3].at + 7 * 60_000, speed: 1, shows: [] })); }); await new Promise((r) => s.listen(0, "127.0.0.1", r)); t.after(() => s.close());
+  const run = async (fails) => { let n = 0; const said = []; await tick({ base: `http://127.0.0.1:${s.address().port}`, pause: 2, log: (x) => said.push(x), store: {}, put: async () => { if (++n <= fails) throw new Error("box 500: oauth_unreachable"); return [4]; } }); return { n, said: said.join("\n") }; };
+  const a = await run(2); assert.equal(a.n, 3); assert.match(a.said, /put away in Box: 4/); assert.equal((await run(99)).n, 6);
+});
