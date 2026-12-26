@@ -60,6 +60,12 @@ test("a message that is taken back after its midnight is cut out of the show as 
   assert.doesNotMatch(JSON.stringify(after), /lamp|Dana/); assert.match(JSON.stringify(after), /Rosie/); assert.equal(after.peaks[Math.round((p.at + p.for / 2) * 20)], "#"); assert.equal(after.peaks.length, before.peaks.length);
   const pcm = await ffmpeg(["-f", "mp3", "-ss", String(p.at + 0.1), "-t", String(p.for - 0.2), "-i", "pipe:0", "-f", "s16le", "-ac", "1", "pipe:1"], readFileSync(b.store.path("shows/31.mp3"))); let top = 0; for (let i = 0; i + 1 < pcm.length; i += 2) top = Math.max(top, Math.abs(pcm.readInt16LE(i))); assert.ok(top < 200, `still ${top} loud`);
 });
+test("two people who take their messages back in the same second both get their wish", async (t) => {
+  const b = await backstage(t, CHICAGO.at - 3_600_000), all = []; for (const who of ["Dana", "Rosie", "Walt"]) all.push((await b.send({ ...DANA, who })).body); await until(() => all.every((g) => b.store.get(g.id).air));
+  b.clock.t = CHICAGO.at - 500_000; await b.host.getReady(CHICAGO); b.clock.t = CHICAGO.at - 60_000; await b.host.goOnAir(CHICAGO); b.clock.t = CHICAGO.at + 1;
+  await Promise.all(all.slice(0, 2).map((g) => b.call(`/api/messages/${g.id}`, { method: "DELETE", headers: { "X-Key": g.key } })));
+  assert.doesNotMatch(JSON.stringify((await b.call("/api/shows/31")).body.parts), /Dana|Rosie/, "the words are gone at once"); await until(() => b.host.whole(31)); assert.deepEqual(b.store.show(31).parts.filter((p) => p.id).map((p) => p.id), [all[2].id]); assert.ok(b.store.show(31).rev >= 1);
+});
 test("bad and too many messages are turned away in his own words", async (t) => {
   const b = await backstage(t, CHICAGO.at - 3_600_000, { perHour: 3 });
   for (const bad of [{ ...DANA, who: "" }, { ...DANA, zone: "Mars/Base" }, { ...DANA, word: "see https://example.com" }]) { const r = await b.send(bad); assert.equal(r.code, 400, JSON.stringify(bad)); assert.ok(r.body.say.length > 10); }

@@ -50,7 +50,7 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, noindex =
     if (path === "/api/now") return json(res, 200, host.state());
     if (path === "/api/shows") return json(res, 200, host.state().shows.filter((n) => !early(n)).map((n) => { const s = store.show(n); return { n, city: s.city, hour: s.hour, left: s.left, seconds: s.seconds, zero: s.zero, before: s.before, after: s.after, diary: s.diary, people: names(s), more: s.more }; }));
     let m = /^\/api\/shows\/(\d{1,2})$/.exec(path);
-    if (m) { const s = NIGHT[m[1] - 1] && !early(+m[1]) && store.show(+m[1]); return s ? json(res, 200, { ...s, sound: `/sound/${s.n}.mp3` }) : json(res, 404, { say: "He hasn’t been there yet." }); }
+    if (m) { const s = NIGHT[m[1] - 1] && !early(+m[1]) && store.show(+m[1]); return s ? json(res, 200, { ...s, parts: s.parts.filter((p) => !p.id || store.get(p.id)), sound: `/sound/${s.n}.mp3?${s.rev ?? 0}` }) : json(res, 404, { say: "He hasn’t been there yet." }); }
     if (path === "/api/messages" && req.method === "POST") {
       const from = req.headers.origin; if (from && new URL(from).host !== req.headers.host) return json(res, 403, { say: "That came from another page." });
       let b; try { b = await body(req); } catch { return json(res, 400, { say: "He couldn’t read that. Try again." }); }
@@ -73,7 +73,7 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, noindex =
       const path = decodeURIComponent(new URL(req.url, "http://x").pathname); let m;
       if (path.startsWith("/api/")) return await api(req, res, path);
       if (!["GET", "HEAD"].includes(req.method)) { res.writeHead(405); return res.end(); }
-      if ((m = /^\/sound\/(\d{1,2})\.mp3$/.exec(path)) && NIGHT[m[1] - 1] && !early(+m[1]) && file(req, res, store.path(`shows/${m[1]}.mp3`), { cache: "public, max-age=3600" })) return;
+      if ((m = /^\/sound\/(\d{1,2})\.mp3$/.exec(path)) && NIGHT[m[1] - 1] && !early(+m[1]) && host.whole(+m[1]) && file(req, res, store.path(`shows/${m[1]}.mp3`))) return;
       if ((m = /^\/said\/([a-z0-9]{10})\.mp3$/.exec(path)) && store.get(m[1]) && open(store.get(m[1])).sound && file(req, res, store.path(`said/${m[1]}.mp3`))) return;
       const page = /^\/m\/[a-z0-9]{10}\/?$/.test(path) ? "/m/index.html" : path.endsWith("/") ? `${path}index.html` : extname(path) ? path : `${path}/index.html`;
       const full = normalize(join(WEB, page)); if (full.startsWith(WEB) && file(req, res, full, { cache: /\.(woff2|webp)$/.test(full) ? "public, max-age=86400" : "no-cache" })) return;

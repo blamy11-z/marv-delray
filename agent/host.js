@@ -40,19 +40,24 @@ export function host({ store, clock, ask, judge = gemini, speak, log = console.l
     catch (e) { log(`message ${g.id}: no verdict yet (${e.message.slice(0, 80)})`); } finally { judging.delete(g.id); }
   }
   const aired = (g) => g.air === true && !g.quiet;
-  /** Cuts a message that was taken back out of a finished show: the words, the names and the sound. */
-  async function cut(n, id) {
-    const s = store.show(n), p = s?.parts.find((x) => x.id === id); if (!p) return;
-    const a = Math.max(0, p.at - 0.05), b = p.at + p.for + 0.05, flat = (_, i) => (i / 20 >= a && i / 20 <= b ? "#" : s.peaks[i]);
-    store.write(`shows/${n}.mp3`, await ffmpeg(["-f", "mp3", "-i", "pipe:0", "-af", `volume=0:enable='between(t,${a},${b})'`, "-b:a", "56k", "-f", "mp3", "pipe:1"], readFileSync(store.path(`shows/${n}.mp3`))));
-    store.write(`shows/${n}.json`, { ...store.show(n), peaks: [...s.peaks].map(flat).join(""), parts: store.show(n).parts.filter((x) => x.id !== id) });
-    const box = store.read("box.json"); if (box?.done?.includes(n)) store.write("box.json", { ...box, done: box.done.filter((x) => x !== n) }); // the copy in Box is replaced too
-    log(`message ${id}: cut out of midnight ${n}`);
-  }
-  /** The sender takes a message back. True when the key was right. */
+  /** Parts of a finished show whose message is no longer there. */
+  const orphans = (s) => (s?.parts ?? []).filter((p) => p.id && !store.get(p.id));
+  let line = Promise.resolve();
+  /**
+   * Cuts everything that was taken back out of a finished show: the words, the names and the sound. One show at a time, and what
+   * has to go is read again when its turn comes, so two people who change their minds in the same second cannot undo each other.
+   */
+  const clean = (n) => (line = line.then(async () => {
+    const s = store.show(n), gone = orphans(s); if (!gone.length) return;
+    const spans = gone.map((p) => [Math.max(0, p.at - 0.05), p.at + p.for + 0.05]), inside = (t) => spans.some(([a, b]) => t >= a && t <= b);
+    const mp3 = await ffmpeg(["-f", "mp3", "-i", "pipe:0", "-af", spans.map(([a, b]) => `volume=0:enable='between(t,${a},${b})'`).join(","), "-b:a", "56k", "-f", "mp3", "pipe:1"], readFileSync(store.path(`shows/${n}.mp3`)));
+    store.write(`shows/${n}.mp3`, mp3); store.write(`shows/${n}.json`, { ...s, rev: (s.rev ?? 0) + 1, peaks: [...s.peaks].map((c, i) => (inside(i / 20) ? "#" : c)).join(""), parts: s.parts.filter((p) => !gone.includes(p)) });
+    log(`midnight ${n}: ${gone.length} taken back, cut out`);
+  }).catch((e) => log(`midnight ${n}: NOT cut, will try again (${e.message.slice(0, 120)})`)));
+  /** The sender takes a message back. True when the key was right. Until the sound is cut the server holds that show back. */
   function takeBack(id, key) {
     const g = store.get(id); if (!g || !store.remove(id, key)) return false;
-    voices.delete(id); cut(g.n, id).catch((e) => log(`message ${id}: NOT cut, ${e.message.slice(0, 120)}`)); return true;
+    voices.delete(id); clean(g.n); return true;
   }
   async function getReady(m) {
     if (thinking || ready.has(m.n) || store.has(`shows/${m.n}.json`)) return;
@@ -71,13 +76,13 @@ export function host({ store, clock, ask, judge = gemini, speak, log = console.l
       for (let i = 0; i < guests.length; i += 4) await Promise.all(guests.slice(i, i + 4).filter((g) => !store.has(`said/${g.id}.mp3`)).map((g) => recordMessage(g).catch((e) => log(`message ${g.id}: ${e.message.slice(0, 120)}`))));
       const here = guests.map((g) => store.get(g.id)).filter(Boolean), f = await finish(p, { guests: here.map((g) => ({ ...g, quiet: !aired(g) })), voices, ...o });
       store.write(`shows/${m.n}.mp3`, f.mp3); store.write(`shows/${m.n}.json`, { ...f.show, took: p.took, made: Date.now() });
-      for (const x of f.show.parts) if (x.id && !store.get(x.id)) await cut(m.n, x.id); // taken back while the show was being put together
+      await clean(m.n); // somebody may have taken a message back while the show was being put together
       ready.delete(m.n); guests.forEach((g) => voices.delete(g.id)); log(`${m.city}: on air, ${f.show.seconds} s, ${guests.length} messages`);
     } catch (e) { log(`${m.city}: NOT on air, ${e.message.slice(0, 200)}`); } finally { busy.delete(k); }
   }
   /** Called every second. Does whatever the clock asks for and never waits. */
   function tick() {
-    if (Date.now() - judged > 60_000) { judged = Date.now(); for (const m of NIGHT) if (left(m) > LAST_CALL && left(m) < 60 * MIN) store.at(m.n).slice(0, 40).forEach(decide); } // whoever is still without a verdict
+    if (Date.now() - judged > 60_000) { judged = Date.now(); for (const m of NIGHT) if (left(m) > LAST_CALL && left(m) < 60 * MIN) store.at(m.n).slice(0, 40).forEach(decide); for (const m of NIGHT) if (left(m) < 0 && orphans(store.show(m.n)).length) clean(m.n); } // verdicts that are still missing, cuts that did not work
     for (const m of NIGHT) {
       const t = left(m);
       if (t > EARLY) break;
@@ -95,5 +100,5 @@ export function host({ store, clock, ask, judge = gemini, speak, log = console.l
   /** Everything that was promised and is still silent, for example after a restart. */
   async function catchUp() { for (const m of NIGHT) if (left(m) < 0) for (const g of store.at(m.n)) if (!store.has(`said/${g.id}.mp3`)) { store.set(g.id, { late: true, failed: false }); await recordMessage(store.get(g.id)).catch((e) => log(`message ${g.id}: ${e.message.slice(0, 120)}`)); } }
   const state = () => { const now = clock.now(); return { now, speed: clock.speed, rehearsal: clock.rehearsal, mode: mode(now), start: START, end: END, left: SEQUINS - fallen(now), messages: store.count(), shows: NIGHT.filter((m) => store.has(`shows/${m.n}.json`)).map((m) => m.n) }; };
-  return { tick, accept, takeBack, decide, catchUp, state, left, getReady, goOnAir, recordMessage };
+  return { tick, accept, takeBack, whole: (n) => !orphans(store.show(n)).length, catchUp, state, left, getReady, goOnAir, recordMessage };
 }

@@ -22,14 +22,20 @@ async function upload(name, type, bytes, parent, old, o) {
   try { return (await (await call("box", `/api/2.0/files/${old ? `${old}/` : ""}content`, { method: "POST", body: f }, o)).json()).entries?.[0]?.id ?? old; }
   catch (e) { const id = / 409:/.test(e.message) && !old && /"conflicts":\s*\[?\s*\{[^}]*"id":\s*"(\d+)"/.exec(e.message)?.[1]; if (!id) throw e; return upload(name, type, bytes, parent, id, o); }
 }
-/** Sends everything that is finished and not in Box yet. Returns the numbers it sent. */
+/**
+ * Sends every finished midnight that is not in Box yet, or that has changed since, because a message was taken back.
+ * Returns the numbers it sent. Only this function writes box.json.
+ */
 export async function archive(store, o = {}) {
-  const sent = [], done = new Set(store.read("box.json")?.done ?? []);
+  const sent = [], note = (more) => store.write("box.json", { ...store.read("box.json"), ...more });
   for (const { n } of NIGHT) {
-    if (done.has(n) || !store.has(`shows/${n}.json`)) continue;
-    const id = await folder(store, o), s = store.show(n), old = store.read("box.json").files?.[n] ?? [];
-    const files = [await upload(`${title(n)}.mp3`, "audio/mpeg", readFileSync(store.path(`shows/${n}.mp3`)), id, old[0], o), await upload(`${title(n)}.txt`, "text/plain", Buffer.from(sheet(s)), id, old[1], o)];
-    done.add(n); sent.push(n); const b = store.read("box.json"); store.write("box.json", { ...b, done: [...done], files: { ...b.files, [n]: files } });
+    const s = store.show(n), rev = s?.rev ?? 0; if (!s || store.read("box.json")?.revs?.[n] === rev) continue;
+    const parent = await folder(store, o);
+    for (const [end, type, bytes] of [["mp3", "audio/mpeg", readFileSync(store.path(`shows/${n}.mp3`))], ["txt", "text/plain", Buffer.from(sheet(s))]]) {
+      const name = `${title(n)}.${end}`, files = store.read("box.json").files ?? {}, id = await upload(name, type, bytes, parent, files[name], o);
+      note({ files: { ...store.read("box.json").files, [name]: id } }); // written down at once, so that the next version finds it
+    }
+    note({ revs: { ...store.read("box.json").revs, [n]: rev } }); sent.push(n);
   }
   return sent;
 }

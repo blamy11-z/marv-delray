@@ -23,9 +23,9 @@ test("a folder and a file that are already there are not a problem", async () =>
 });
 test("when a message was taken back, a new version takes the place of the copy in Box", async () => {
   const s = fresh(), seen = []; let id = 70; const fetch = async (u, i) => { seen.push(new URL(u).pathname); return new Response(JSON.stringify(u.endsWith("/folders") ? { id: "9" } : { entries: [{ id: String(id++) }] }), { status: 201 }); };
-  await archive(s, { env, fetch }); s.write("box.json", { ...s.read("box.json"), done: [] }); await archive(s, { env, fetch }); assert.deepEqual(seen, ["/2.0/folders", "/api/2.0/files/content", "/api/2.0/files/content", "/api/2.0/files/70/content", "/api/2.0/files/71/content"]);
+  await archive(s, { env, fetch }); s.write("shows/31.json", { ...SHOW, rev: 1 }); assert.deepEqual(await archive(s, { env, fetch }), [31]); await archive(s, { env, fetch }); assert.deepEqual(seen, ["/2.0/folders", "/api/2.0/files/content", "/api/2.0/files/content", "/api/2.0/files/70/content", "/api/2.0/files/71/content"]);
 });
-test("when Box is down nothing is marked as put away", async () => { const s = fresh(); await assert.rejects(archive(s, { env, fetch: async () => new Response("no", { status: 503 }) }), /box 503/); assert.equal(s.read("box.json")?.done, undefined); });
+test("when Box is down nothing is marked as put away", async () => { const s = fresh(); await assert.rejects(archive(s, { env, fetch: async () => new Response("no", { status: 503 }) }), /box 503/); assert.equal(s.read("box.json")?.revs, undefined); });
 test("the sheet reads like a page and the names are safe for a folder", () => { assert.match(sheet(SHOW), /Hour 20\. 877 of 3,800/); assert.doesNotMatch(sheet(SHOW), /\b10\r/); assert.equal(title(31), "31 Chicago"); assert.equal(title(1), "01 Kiritimati"); });
 test("the four minutes of the automation reach all 38 midnights, each ten minutes before", () => {
   for (const m of NIGHT) { const t = new Date(m.at - 600_000); assert.ok([5, 20, 35, 50].includes(t.getUTCMinutes()), m.city); assert.equal(wanted({ now: +t }), m); }
