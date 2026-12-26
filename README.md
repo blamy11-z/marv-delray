@@ -17,7 +17,7 @@ Made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
 | right after | Deepgram gives him a voice. `agent/wear.js` ages it: lower, slower, more grit, by the hour. |
 | 75 seconds before | The list of messages closes. Every message gets its own recording. Ten go on the show. |
 | about a minute before | One sound file with a known zero is handed to every open page, so all of them say "one" in the same second. |
-| after | He writes a line in his diary, and a copy of the midnight goes to Box. |
+| after | He writes a line in his diary, and a copy of the midnight, without the messages, goes to Box. |
 
 What people wrote never reaches the model that writes his jokes. It is read out word for word by code, so a message cannot give him orders and cannot leak early. A second, separate question to Gemini decides whether a message may go on the show. Only a clear yes does it; without an answer the link still plays it.
 
@@ -66,7 +66,7 @@ data/places.json      facts about the 38 places, each with its source and a quot
 
 ## Limits
 
-He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back at any time: its recording goes, and it is cut out of the show, and the copy in Box is replaced. Whoever heard it by then has heard it.
+He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back at any time: its recording goes, and it is cut out of the show. Whoever heard it by then has heard it.
 
 ## Sources
 
