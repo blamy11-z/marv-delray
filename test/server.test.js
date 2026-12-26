@@ -185,3 +185,10 @@ test("a message is recorded once, however many times it is asked for", async (t)
   b.clock.t = CHICAGO.at - 48_000; await b.host.goOnAir(CHICAGO); assert.ok(b.store.show(31).parts.filter((p) => p.kind === "message").length < 10); // the wait ended before all ten were in
   await until(() => b.store.at(31).every((g) => b.store.has(`said/${g.id}.mp3`))); await new Promise((r) => setTimeout(r, 300)); assert.deepEqual(names.map((k) => said[k]), names.map(() => 1));
 });
+
+test("a shared link has a picture with a full address", async (t) => {
+  const b = await backstage(t, CHICAGO.at - 3_600_000);
+  for (const p of ["/", "/app", "/m/abcdefghij"]) { const r = await fetch(b.base + p, { headers: { "X-Forwarded-Proto": "https" } }), x = await r.text(), img = /og:image" content="([^"]+)"/.exec(x)[1]; assert.match(img, /^https:\/\/127\.0\.0\.1:\d+\/img\/og\.jpg$/, p); assert.equal(Number(r.headers.get("content-length")), Buffer.byteLength(x)); }
+  const h = await fetch(b.base + "/", { method: "HEAD" }); assert.equal(h.status, 200); assert.equal(await h.text(), "");
+  const again = await fetch(b.base + "/", { headers: { "If-Modified-Since": h.headers.get("last-modified") } }); assert.equal(again.status, 304);
+});

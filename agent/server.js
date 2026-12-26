@@ -2,7 +2,7 @@
 import http from "node:http";
 import { BlockList, isIP } from "node:net";
 import { createHash } from "node:crypto";
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NIGHT, clock as makeClock } from "./night.js";
@@ -40,6 +40,11 @@ export function serve({ store, host, clock, perHour = 10, perDay = 30, everybody
     let s; try { s = statSync(path); if (!s.isFile()) throw 0; } catch { return false; }
     const h = { "Content-Type": TYPES[extname(path)] ?? "application/octet-stream", "Cache-Control": cache, "Accept-Ranges": "bytes", "Last-Modified": s.mtime.toUTCString() };
     if (code === 200 && cache === "no-cache" && Date.parse(req.headers["if-modified-since"]) >= Math.floor(s.mtimeMs / 1000) * 1000) { res.writeHead(304, h); res.end(); return true; }
+    if (extname(path) === ".html") { // whoever shows a preview of the link wants the full address of the picture
+      const at = /^[a-z0-9.-]+(:\d+)?$/i.test(req.headers.host ?? "") ? `${req.headers["x-forwarded-proto"] === "https" ? "https" : "http"}://${req.headers.host}` : "";
+      const page = Buffer.from(readFileSync(path, "utf8").replace('content="/img/og.jpg"', `content="${at}/img/og.jpg"`));
+      delete h["Accept-Ranges"]; h["Content-Length"] = page.length; res.writeHead(code, h); res.end(req.method === "HEAD" ? undefined : page); return true;
+    }
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? ""); let a = 0, b = s.size - 1;
     if (m && (m[1] || m[2])) {
       if (m[1]) { a = +m[1]; if (m[2]) b = Math.min(b, +m[2]); } else a = Math.max(0, s.size - +m[2]);
