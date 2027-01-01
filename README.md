@@ -2,9 +2,11 @@
 
 He hosts every midnight on Earth.
 
-Marv is an AI with no body and one sequined jacket. On New Year's Eve 2026 he counts down all 38 midnights, from Kiritimati to the empty Baker Island, 26 hours in one go. A sequin falls off the jacket every 24.6 seconds. His voice gets lower, slower and rougher. By the end there is nothing left on him except the red stones, and those are people.
+Marv is an AI with no body and one sequined jacket. On New Year's Eve 2026 he counted down all 38 midnights, from Kiritimati to the empty Baker Island, 26 hours in one go. A sequin fell off the jacket every 24.6 seconds. His voice got lower, slower and rougher. By the end there was nothing left on him except the red stones, and those are people.
 
-A stone is a message. You tell Marv who you miss and in which city. He holds on to your words until the year changes *there*, says them then, on the show if there is room, and the recording stays at a link you can send. "Dana. Sam has been in 2027 for fifteen hours. It's fine so far. Sam says: sorry about the lamp."
+All of it is kept: https://marv-camjc.sprites.app
+
+A stone is a message. You tell Marv who you miss and in which city. On the night he held on to your words until the year changed *there* and said them then, on the show if there was room. Now that it is 2027 everywhere, he says a new message right away. Either way the recording stays at a link you can send. "Dana. Sam has been in 2027 for fifteen hours. It's fine so far. Sam says: sorry about the lamp."
 
 Made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
 
@@ -20,6 +22,15 @@ Made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
 | after | A copy of the midnight, without the messages, goes to Box. |
 
 What people wrote never reaches the model that writes his jokes. It is read out word for word by code, so a message cannot give him orders and cannot leak early. A second, separate question to Gemini decides whether a message may go on the show. Only a clear yes does it; without an answer the link still plays it.
+
+## How the night went
+
+From December 31, 10:00 UTC to January 1, 12:00 UTC, counted from the logs on the Sprite:
+
+- **38 of 38 midnights went out.** Every one was finished more than a minute before its zero, and all 38 copies are in Box.
+- **He wrote 62 drafts and code refused 26.** 19 cities passed on the first draft. A little over half of the complaints were about copying the idea we gave him, the rest about a number or a city that was not in his notes, or about repeating himself.
+- **Sydney got spare lines.** Three drafts were refused there, so he read what we had written in advance. The archive says so.
+- **Eight times the first call to Gemini failed,** seconds after the Sprite woke up. He waited, tried again, and nobody heard it. That is what the ten minutes are for.
 
 ## Where the Sprite comes in
 
