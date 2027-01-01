@@ -36,11 +36,11 @@
 
 /* five hours, one floor */
 .ages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 56px; }
-.age { display: grid; justify-items: center; text-align: center; }
+.age { display: grid; align-content: start; justify-items: center; text-align: center; }
 .age .jacket { width: 100%; max-width: 236px; aspect-ratio: 1000 / 1160; }
 .age figcaption { width: 100%; padding: 22px 8px 0; border-top: 1px solid var(--line-strong); }
 .age .play { margin-bottom: 14px; }
-.age h3 span { display: block; } .age p { margin-top: 5px; font-size: 14.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.age h3 span { display: block; } .age p { margin-top: 5px; text-wrap: balance; font-size: 14.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .age .line-t { height: 3px; margin: -23px auto 19px; width: 0; background: var(--gold); }
 .quote { margin-top: 36px; text-align: center; font: 400 21px/1.4 var(--display); letter-spacing: -0.01em; color: var(--muted); text-wrap: balance; }
 
@@ -75,7 +75,7 @@
 .log time { font: 400 14px/1.5 var(--mono); color: var(--quiet); } .log b { font-weight: 500; } .log p { color: var(--muted); text-wrap: pretty; overflow-wrap: anywhere; }
 .log q { quotes: none; font: 400 19px/1.4 var(--display); letter-spacing: -0.01em; color: var(--ink); }
 .log .no q { color: var(--muted); } .log s { color: var(--ink); text-decoration-color: var(--ruby); text-decoration-thickness: 1.5px; } .log .no q + span { display: block; margin-top: 4px; }
-.log .air { position: relative; } .log .air::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--gold); } .log .air :is(time, b) { color: var(--gold); }
+.log .air { position: relative; } .log .player + p:not(:empty) { margin-top: 12px; } .log .air::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--gold); } .log .air :is(time, b) { color: var(--gold); }
 .keys { display: grid; grid-template-columns: 5fr 7fr; gap: 80px; align-items: center; margin-top: 88px; }
 .keys h3 { font-size: 30px; line-height: 1.14; letter-spacing: -0.028em; } .keys > div > p { margin-top: 14px; color: var(--muted); max-width: 27em; text-wrap: pretty; }
 .code { overflow: hidden; } .code figcaption { display: flex; justify-content: space-between; gap: 16px; padding: 13px 20px; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--quiet); }

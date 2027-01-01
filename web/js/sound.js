@@ -4,20 +4,23 @@ export const PLAY = '<svg class="go" viewBox="0 0 16 16" aria-hidden="true"><pat
 /** How loud he is at second t, 0 to 1. The recording carries 20 values a second, one printable character each. */
 export const loud = (peaks, t) => Math.max(0, ((peaks?.charCodeAt(Math.floor(t * 20)) || 35) - 35) / 56);
 
-/** Makes `button` play `src`. `at(t, playing)` runs on every frame while it sounds and once when it stops. */
-export function player(button, { src, at = () => {}, from = 0, name = "" }) {
+/** Makes `button` play `src`. `at(t, playing)` runs on every frame while it sounds and once when it stops. When the sound does not load, `note` says so until the next press, which asks for it again. */
+export function player(button, { src, at = () => {}, from = 0, name = "", note }) {
   if (!button.innerHTML) button.innerHTML = PLAY;
-  let a = null, raf = 0;
+  let a = null, raf = 0, kept = null;
+  const sorry = (on) => { if (!note || on === !!kept) return; if (on) { kept = [...note.childNodes]; note.replaceChildren("The sound didn’t load. Press play again."); } else { note.replaceChildren(...kept); kept = null; } };
+  const lost = () => { button.classList.remove("busy"); me.stop(); a = null; sorry(true); };
   const label = (on) => { button.setAttribute("aria-pressed", on); button.setAttribute("aria-label", `${on ? "Stop" : "Play"} ${name}`.trim()); };
   const me = {
     get time() { return a?.currentTime ?? 0; }, get playing() { return !!a && !a.paused; },
     async play(t = from) {
       if (current && current !== me) current.stop();
-      current = me;
-      if (!a) { a = new Audio(src); a.preload = "auto"; a.addEventListener("ended", () => me.stop()); }
+      current = me; sorry(false);
+      if (!a) { const made = (a = new Audio(src)); a.preload = "auto"; a.addEventListener("ended", () => me.stop()); a.addEventListener("error", () => { if (a === made) lost(); }); }
+      const it = a;
       if (t || a.ended) a.currentTime = t;
       button.classList.add("busy");
-      try { await a.play(); } catch { button.classList.remove("busy"); return me.stop(); }
+      try { await a.play(); } catch (e) { if (a !== it) return; if (e.name !== "AbortError") return lost(); button.classList.remove("busy"); return me.stop(); }
       button.classList.remove("busy"); label(true); cancelAnimationFrame(raf);
       (function f() { if (!me.playing) return; at(a.currentTime, true); raf = requestAnimationFrame(f); })();
     },

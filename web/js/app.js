@@ -12,7 +12,7 @@ const j = stand($(".suit"), { guests: [], high: 28, spread: 330, sewnIn: 1.6, la
 const main = $("[data-main]"), second = $("[data-second]"), scale = $("[data-scale]");
 const ask4 = form((g) => { if (g.late) return void (location.href = `/m/${g.id}`); stones(++messages); yours(); $("#yours").scrollIntoView({ block: "center" }); });
 
-let messages = 0, state = null, shows = new Map(), full = new Map(), wait = new Map(), sound = false, sample = null, mode = "", listed = "", asked = 0;
+let messages = 0, state = null, shows = new Map(), full = new Map(), wait = new Map(), sound = false, sample = null, mode = "", listed = "", asked = 0, down = false;
 
 /** One stone for each message. The places follow the golden angle, so they never pile up in one corner. */
 function stones(n) {
@@ -66,7 +66,10 @@ function buttons() {
     main.textContent = sound ? "Turn the sound off" : "Turn the sound on"; second.textContent = "Leave a message"; act2 = () => ask4.open({ alone: false });
     act = () => { sound = !sound; if (sound) { const on = onNow(); if (on) { loaded = 0; follow(on); } else { loaded = 0; unlock(); } } else air.pause(); buttons(); };
   } else { main.textContent = "One more, just for me"; act = () => ask4.open({ alone: true }); second.textContent = "Send one to somebody"; act2 = () => ask4.open({ alone: false }); }
-  $("[data-fine]").textContent = mode === "live" ? (sound ? "Leave this page open. He starts by himself, about twenty seconds before each midnight." : "With the sound on you hear every midnight at the same second as everybody else.") : mode === "before" ? `It starts on ${localTime(START)}, your time.` : "He says it in the voice he had at the end. It takes about ten seconds.";
+  fine();
+}
+function fine() {
+  text("[data-fine]", down ? "The line to him is down. This page keeps trying." : mode === "live" ? (sound ? "Leave this page open. He starts by himself, about twenty seconds before each midnight." : "With the sound on you hear every midnight at the same second as everybody else.") : mode === "before" ? `It starts on ${localTime(START)}, your time.` : "He says it in the voice he had at the end. It takes about ten seconds.");
 }
 
 let lit = 0;
@@ -95,11 +98,12 @@ async function news() {
     state = await ask("/api/now"); if (state.messages > messages) { messages = state.messages; stones(messages); }
     if (state.shows.some((n) => !shows.has(n) && until(NIGHT[n - 1].at) <= 0)) for (const s of await ask("/api/shows")) shows.set(s.n, s);
     for (const m of NIGHT) if (state.shows.includes(m.n) && until(m.at) < 72_000 && until(m.at) > -240_000 && !full.has(m.n) && !(performance.now() < wait.get(m.n))) await ask(`/api/shows/${m.n}`).then((s) => { if (s.parts) full.set(m.n, s); else wait.set(m.n, performance.now() + s.wait + Math.random() * 3000); }, () => {}); // the next one, and the one that is still going on
-    asked = 0;
-  } catch { if (++asked > 3) text("[data-fine]", "The line to him is down. This page keeps trying."); }
+    asked = 0; if (down) { down = false; fine(); lists(); }
+  } catch { if (++asked > 1 && !down) { down = true; fine(); lists(); } }
   const next = NIGHT.find((m) => until(m.at) > 0), ms = next ? until(next.at) : 1e9;
   const soon = next && wait.get(next.n) - performance.now(); // not every page asks in the same second
-  setTimeout(news, soon > 0 ? Math.min(soon + 20, 5000) : ms < 80_000 ? 2000 : Math.min(15_000, Math.max(2000, ms - 75_000)));
+  const calm = soon > 0 ? Math.min(soon + 20, 5000) : ms < 80_000 ? 2000 : Math.min(15_000, Math.max(2000, ms - 75_000));
+  setTimeout(news, asked ? Math.min(calm, 2000 * asked) : calm);
 }
 
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}`;
@@ -109,7 +113,7 @@ function row(s) {
   const m = NIGHT[s.n - 1], b = el("button", { className: "play", type: "button" }), bar = el("div", { className: "bar" }), line = el("p", { className: "quote-line", textContent: s.before }), extra = el("p", { className: "people" });
   if (s.people.length) s.people.forEach((g, i) => extra.append(i ? ", " : "For ", el("b", { textContent: g.who }), `${g.from ? ` from ${g.from}` : ""}${g.example ? " (example)" : ""}`)); if (s.more) extra.append(`${s.people.length ? " and " : ""}${s.more} more by link`); if (extra.childNodes.length) extra.append("."); if (s.spare) extra.append(`${extra.childNodes.length ? " " : ""}A spare line, written in advance.`);
   let parts = null;
-  player(b, { src: `/sound/${s.n}.mp3`, name: `midnight in ${s.city}`, at(t, on) { bar.style.transform = `scaleX(${on ? t / s.seconds : 0})`; parts ??= ask(`/api/shows/${s.n}`).then((d) => (parts = d.parts), () => (parts = [])); const p = on && Array.isArray(parts) && partAt({ parts }, t); const say = p ? p.text : s.before; if (line.textContent !== say) line.textContent = say; } });
+  player(b, { src: `/sound/${s.n}.mp3`, name: `midnight in ${s.city}`, note: line, at(t, on) { bar.style.transform = `scaleX(${on ? t / s.seconds : 0})`; parts ??= ask(`/api/shows/${s.n}`).then((d) => (parts = d.parts), () => setTimeout(() => (parts = null), 3000)); const p = on && Array.isArray(parts) && partAt({ parts }, t); const say = p ? p.text : s.before; if (line.textContent !== say) line.textContent = say; } });
   b.addEventListener("click", () => { if (sound) { sound = false; air.pause(); buttons(); } });
   const li = el("li", {}, b, el("div", {}, el("h3", { textContent: s.city }), el("small", { textContent: localTime(m.at) })), el("div", { className: "what" }, line, extra.childNodes.length ? extra : null), el("p", { className: "num", textContent: s.left ? `${nf(s.left)} sequins` : "No sequins" }), bar);
   rows.set(s.n, li); return li;
@@ -121,7 +125,7 @@ function lists() {
   let head = $(".ahead-head"), list = $(".ahead"); if (!list) { box.after((head = el("p", { className: "ahead-head" })), (list = el("ol", { className: "ahead" }))); }
   head.hidden = list.hidden = !ahead.length; head.textContent = done.length ? "Still to come. Press a city to leave a message there." : "On your clock. Press a city to leave a message there.";
   list.replaceChildren(...ahead.map((m, i) => { const b = el("button", { type: "button" }, el("span", { textContent: m.city }), el("small", { textContent: localTime(m.at) })); b.addEventListener("click", () => ask4.open({ to: { city: m.city, zone: m.zone }, alone: false })); return el("li", { className: i ? "" : "next" }, b); }));
-  text("[data-list-title]", mode === "after" ? "All 38 midnights, kept" : "All 38 midnights"); text("[data-list-note]", mode === "after" ? "Every countdown the way it went out." : done.length ? `${NIGHT.length - ahead.length} behind him, ${ahead.length} to go.` : "Eleven of them come at half past or a quarter past.");
+  text("[data-list-title]", mode === "after" ? "All 38 midnights, kept" : "All 38 midnights"); text("[data-list-note]", mode === "after" ? (down && !done.length ? "Nothing is lost. They show up here when the line is back." : "Every countdown the way it went out.") : done.length ? `${NIGHT.length - ahead.length} behind him, ${ahead.length} to go.` : "Eleven of them come at half past or a quarter past.");
 }
 function yours() {
   const list = mine(), box = $(".yours"), t = showTime(); text("[data-yours-note]", list.length ? "Only this browser remembers them." : "");
