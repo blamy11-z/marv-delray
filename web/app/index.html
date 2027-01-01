@@ -10,10 +10,10 @@
 <link rel="preload" href="/fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/img/mic.webp" as="image">
 <link rel="modulepreload" href="/js/app.js"><link rel="modulepreload" href="/js/suit.js"><link rel="modulepreload" href="/js/midnights.js"><link rel="modulepreload" href="/js/clock.js"><link rel="modulepreload" href="/js/ask.js"><link rel="modulepreload" href="/js/words.js"><link rel="modulepreload" href="/js/cities.js"><link rel="modulepreload" href="/js/sound.js">
 <script>
-// A press before the scripts are here is kept for them, the last one counts. Blocks that arrive later get the height they had last time. See js/early.js.
+// A press before the scripts are here is kept for them, the last one counts. After a reload, blocks that arrive later get the height they had and the page its place. See js/early.js.
 document.addEventListener("click", window.early = (e) => { const b = e.target.closest("button"); if (b) { window.pressed?.removeAttribute("aria-busy"); (window.pressed = b).setAttribute("aria-busy", "true"); } }, true);
-for (const k of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(k, () => { window.moved = true; }, { once: true, passive: true });
-try { const [w, tall] = JSON.parse(sessionStorage.getItem("marv.tall " + location.pathname)) ?? []; if (w === innerWidth) document.head.append(Object.assign(document.createElement("style"), { textContent: Object.entries(tall).map(([k, h]) => `[data-tall="${k}"][data-late] { min-height: ${+h}px !important; }`).join("") })); } catch {}
+history.scrollRestoration = location.hash ? "auto" : "manual"; // the last line of the page does it, before anything is shown
+try { const [w, tall, y] = JSON.parse(sessionStorage.getItem("marv.tall " + location.pathname)) ?? []; if (!location.hash && performance.getEntriesByType("navigation")[0]?.type !== "navigate") window.place = y; if (w === innerWidth) document.head.append(Object.assign(document.createElement("style"), { textContent: Object.entries(tall).map(([k, h]) => `[data-tall="${k}"][data-late] { min-height: ${+h}px !important; }`).join("") })); } catch {}
 </script>
 <link rel="modulepreload" href="/js/early.js">
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/app.css">
@@ -39,5 +39,6 @@ try { const [w, tall] = JSON.parse(sessionStorage.getItem("marv.tall " + locatio
   <section class="wrap block" id="midnights"><div class="block-head"><h2 data-list-title>All 38 midnights, kept</h2><p data-list-note>One moment.</p></div><ol class="nights" data-tall="nights" data-late></ol></section>
 </main>
 <footer class="foot"><div class="wrap"><span>Marv Delray, made for Fly.io Hack-mas 2026.</span><nav aria-label="Footer"><a href="/">What is this?</a><a href="/#limits">Limits</a><a href="https://www.geonames.org" rel="noopener">Cities: GeoNames, CC BY 4.0</a></nav></div></footer>
+<script>if (window.place) scrollTo({ top: window.place, behavior: "instant" });</script>
 <script type="module" src="/js/app.js"></script>
 </body></html>
