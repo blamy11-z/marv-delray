@@ -53,3 +53,6 @@
   .ahead { columns: 1; }
   .letter { grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: start; min-height: 0; } .letter .stand { height: auto; justify-content: center; padding-bottom: 32px; } .letter .suit { height: auto; width: min(66vw, 36svh); } .letter-words { padding-block: 20px 8px; }
 }
+
+/* The place of the lists until they are here: a link to "All 38 midnights" needs a page to scroll. */
+.yours[data-late] { min-height: 97px; } .nights[data-late] { min-height: 100vh; }

@@ -4,7 +4,7 @@ import { NIGHT, SEQUINS, START, END, midnightOf } from "./midnights.js";
 import { ask, localTime, modeNow, put, showTime, until } from "./clock.js";
 import { form, forget, mine } from "./ask.js";
 import { loud, player } from "./sound.js";
-import { catchUp } from "./early.js";
+import { catchUp, here } from "./early.js";
 
 const $ = (q) => document.querySelector(q), nf = (n) => n.toLocaleString("en-US");
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
@@ -122,14 +122,14 @@ function row(s) {
 function lists() {
   if (!mode) return;
   const t = showTime(), done = [...shows.values()].filter((s) => NIGHT[s.n - 1].at <= t).sort((a, b) => (mode === "after" ? a.n - b.n : b.n - a.n)), ahead = NIGHT.filter((m) => m.at > t), box = $(".nights");
-  box.replaceChildren(...done.map(row)); box.hidden = !done.length;
+  box.replaceChildren(...done.map(row)); if (done.length || down || mode !== "after") here(box); box.hidden = !done.length && !box.hasAttribute("data-late");
   let head = $(".ahead-head"), list = $(".ahead"); if (!list) { box.after((head = el("p", { className: "ahead-head" })), (list = el("ol", { className: "ahead" }))); }
   head.hidden = list.hidden = !ahead.length; head.textContent = done.length ? "Still to come. Press a city to leave a message there." : "On your clock. Press a city to leave a message there.";
   list.replaceChildren(...ahead.map((m, i) => { const b = el("button", { type: "button" }, el("span", { textContent: m.city }), el("small", { textContent: localTime(m.at) })); b.addEventListener("click", () => ask4.open({ to: { city: m.city, zone: m.zone }, alone: false })); return el("li", { className: i ? "" : "next" }, b); }));
   text("[data-list-title]", mode === "after" ? "All 38 midnights, kept" : "All 38 midnights"); text("[data-list-note]", mode === "after" ? (done.length ? "Every countdown the way it went out." : down ? "Nothing is lost. They show up here when the line is back." : "One moment.") : done.length ? `${NIGHT.length - ahead.length} behind him, ${ahead.length} to go.` : "Eleven of them come at half past or a quarter past.");
 }
 function yours() {
-  const list = mine(), box = $(".yours"), t = showTime(); text("[data-yours-note]", list.length ? "Only this browser remembers them." : "");
+  const list = mine(), box = $(".yours"), t = showTime(); here(box); text("[data-yours-note]", list.length ? "Only this browser remembers them." : "");
   if (!list.length) { const b = el("button", { className: "link", type: "button", textContent: "Leave the first one" }); b.addEventListener("click", () => ask4.open()); return box.replaceChildren(el("li", { className: "empty" }, "Nothing yet. A message you leave shows up here, with its link. ", b)); }
   box.replaceChildren(...list.map((g) => {
     const m = midnightOf(g.zone), said = g.late || m.at <= t, copy = el("button", { className: "link", type: "button", textContent: "Copy link" }), back = el("button", { className: "link", type: "button", textContent: "Take it back" }); let sure = false;

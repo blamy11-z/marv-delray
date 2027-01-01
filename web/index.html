@@ -9,7 +9,12 @@
 <meta name="darkreader-lock"><meta name="color-scheme" content="only dark"><meta name="theme-color" content="#090b13"><meta name="ocenka" content="product">
 <link rel="preload" href="/fonts/erode-500.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/img/mic.webp" as="image">
 <link rel="modulepreload" href="/js/home.js"><link rel="modulepreload" href="/js/ask.js"><link rel="modulepreload" href="/js/words.js"><link rel="modulepreload" href="/js/midnights.js"><link rel="modulepreload" href="/js/cities.js"><link rel="modulepreload" href="/js/clock.js"><link rel="modulepreload" href="/js/stage.js"><link rel="modulepreload" href="/js/suit.js"><link rel="modulepreload" href="/js/sound.js">
-<script>document.addEventListener("click", window.early = (e) => { const b = e.target.closest("button"); if (b) (window.pressed = b).setAttribute("aria-busy", "true"); }, true);</script>
+<script>
+// A press before the scripts are here is kept for them, the last one counts. Blocks that arrive later get the height they had last time. See js/early.js.
+document.addEventListener("click", window.early = (e) => { const b = e.target.closest("button"); if (b) { window.pressed?.removeAttribute("aria-busy"); (window.pressed = b).setAttribute("aria-busy", "true"); } }, true);
+for (const k of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(k, () => { window.moved = true; }, { once: true, passive: true });
+try { const [w, tall] = JSON.parse(sessionStorage.getItem("marv.tall " + location.pathname)) ?? []; if (w === innerWidth) document.head.append(Object.assign(document.createElement("style"), { textContent: Object.entries(tall).map(([k, h]) => `[data-tall="${k}"][data-late] { min-height: ${+h}px !important; }`).join("") })); } catch {}
+</script>
 <link rel="modulepreload" href="/js/early.js">
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/home.css">
 <style>@view-transition{navigation:auto}</style>
@@ -36,19 +41,19 @@
 
 <section class="section" id="night"><div class="wrap">
   <div class="head"><h2>Every midnight costs him a little more.</h2><p class="lead">The first one and the last one are 26 hours apart, and he stays up for all of them. A sequin falls every 24.6 seconds. His voice gets lower, slower and rougher. Here is one line, five times.</p></div>
-  <div class="ages" tabindex="0" role="group" aria-label="Marv at five hours of the night"></div>
+  <div class="ages" data-tall="ages" data-late tabindex="0" role="group" aria-label="Marv at five hours of the night"></div>
   <p class="quote">“Good evening. I’m Marv Delray. This is the jacket.”</p>
 </div></section>
 
 <section class="section" id="messages"><div class="wrap split">
   <div><h2>Said early. <br>Heard at midnight.</h2><p class="lead">On the night, Marv held on to your words until the year changed where the other person was. Now it’s 2027 everywhere, so he says a new message right away.</p>
-    <div class="story" role="group" aria-label="One message, three moments"></div></div>
+    <div class="story" data-tall="story" data-late role="group" aria-label="One message, three moments"></div></div>
   <div class="panel scenes"></div>
 </div></section>
 
 <section class="section" id="works"><div class="wrap">
   <div class="head"><h2>He wrote it ten minutes before.</h2><p class="lead">For every city he read his notes, wrote a new greeting and had it checked. All 38 were ready on time. Code refused 26 of his 62 drafts, and Sydney got lines we wrote in advance. This is Chicago on January 1, as it was logged.</p></div>
-  <ol class="log"></ol>
+  <ol class="log" data-tall="log" data-late></ol>
   <div class="keys"><div><h3>He runs on one Sprite, and there are no keys on it.</h3><p>A Sprite is a small computer on Fly.io that sleeps between jobs. An automation wakes it up before each midnight. The passwords to the other services stay outside, in Sprites connectors: his code asks the gateway, and the gateway adds the key.</p></div>
     <figure class="panel code"><figcaption><span>agent/voice.js, shortened</span><span>runs on the Sprite</span></figcaption>
 <pre><code><i>// no API key here, and none on the disk</i>

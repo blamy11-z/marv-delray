@@ -106,3 +106,14 @@
   .log { margin-top: 36px; } .log li { grid-template-columns: 1fr; gap: 4px; padding: 16px 0; } .keys { margin-top: 64px; }
   .closing { grid-template-columns: 1fr; padding-top: 56px; } .closing .bare { order: 2; width: min(80vw, 380px); margin-inline: auto; } .closing > div:last-child { order: 1; padding-bottom: 8px; }
 }
+
+/* The place of the blocks that arrive a moment later, so that nothing below them moves and every link of the header lands on its heading. */
+.ages[data-late] { min-height: clamp(338px, 17vw + 185px, 407px); } .story[data-late] { min-height: 250px; } .log[data-late] { min-height: 697px; }
+@media (max-width: 1279px) { .log[data-late] { min-height: 750px; } }
+@media (max-width: 1070px) { .log[data-late] { min-height: 880px; } }
+@media (max-width: 960px) { .log[data-late] { min-height: 940px; } }
+@media (max-width: 860px) { .ages[data-late] { min-height: 405px; } .log[data-late] { min-height: 1050px; } }
+@media (max-width: 720px) { .log[data-late] { min-height: 1120px; } }
+@media (max-width: 560px) { .log[data-late] { min-height: 1255px; } }
+@media (max-width: 440px) { .log[data-late] { min-height: 1390px; } }
+@media (max-width: 380px) { .log[data-late] { min-height: 1440px; } }

@@ -3,7 +3,7 @@ import { stage, GUESTS } from "./stage.js";
 import { stand } from "./suit.js";
 import { loud, player, wave } from "./sound.js";
 import { NIGHT, START, SEQUINS } from "./midnights.js";
-import { catchUp, returning } from "./early.js";
+import { catchUp, here } from "./early.js";
 
 const $ = (q, o = document) => o.querySelector(q), nf = (n) => n.toLocaleString("en-US"), json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
@@ -23,7 +23,7 @@ status(); setInterval(() => document.hidden || status(), 60_000);
 json("/api/shows").then((all) => show.truth(all)).catch(() => {});
 
 /** Builds a block when it is close to the screen, so that the first one opens fast. */
-const near = (e, f) => { if (returning) return void f(); const o = new IntersectionObserver((x) => { if (x.some((y) => y.isIntersecting)) { o.disconnect(); f(); } }, { rootMargin: "700px" }); o.observe(e); };
+const near = (e, f) => { const o = new IntersectionObserver(async (x) => { if (x.some((y) => y.isIntersecting)) { o.disconnect(); await f(); here(e, ...e.querySelectorAll("[data-late]")); } }, { rootMargin: "700px" }); o.observe(e); };
 
 near($(".ages"), async () => {
   const { hours } = await json("/data/hours.json");
