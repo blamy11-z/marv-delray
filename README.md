@@ -6,6 +6,8 @@ Marv is an AI with no body and one sequined jacket. On New Year's Eve 2026 he co
 
 All of it is kept: https://marv-camjc.sprites.app
 
+He tells it himself in under two minutes: https://youtu.be/1UC9SK2JerU
+
 A stone is a message. You tell Marv who you miss and in which city. On the night he held on to your words until the year changed *there* and said them then, on the show if there was room. Now that it is 2027 everywhere, he says a new message right away. Either way the recording stays at a link you can send. "Dana. Sam has been in 2027 for fifteen hours. It's fine so far. Sam says: sorry about the lamp."
 
 Made for [Fly.io Hack-mas 2026](https://fly.io/hackmas/).
