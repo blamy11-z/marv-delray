@@ -4,6 +4,7 @@ import { NIGHT, SEQUINS, START, END, midnightOf } from "./midnights.js";
 import { ask, localTime, modeNow, put, showTime, until } from "./clock.js";
 import { form, forget, mine } from "./ask.js";
 import { loud, player } from "./sound.js";
+import { catchUp } from "./early.js";
 
 const $ = (q) => document.querySelector(q), nf = (n) => n.toLocaleString("en-US");
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
@@ -125,7 +126,7 @@ function lists() {
   let head = $(".ahead-head"), list = $(".ahead"); if (!list) { box.after((head = el("p", { className: "ahead-head" })), (list = el("ol", { className: "ahead" }))); }
   head.hidden = list.hidden = !ahead.length; head.textContent = done.length ? "Still to come. Press a city to leave a message there." : "On your clock. Press a city to leave a message there.";
   list.replaceChildren(...ahead.map((m, i) => { const b = el("button", { type: "button" }, el("span", { textContent: m.city }), el("small", { textContent: localTime(m.at) })); b.addEventListener("click", () => ask4.open({ to: { city: m.city, zone: m.zone }, alone: false })); return el("li", { className: i ? "" : "next" }, b); }));
-  text("[data-list-title]", mode === "after" ? "All 38 midnights, kept" : "All 38 midnights"); text("[data-list-note]", mode === "after" ? (down && !done.length ? "Nothing is lost. They show up here when the line is back." : "Every countdown the way it went out.") : done.length ? `${NIGHT.length - ahead.length} behind him, ${ahead.length} to go.` : "Eleven of them come at half past or a quarter past.");
+  text("[data-list-title]", mode === "after" ? "All 38 midnights, kept" : "All 38 midnights"); text("[data-list-note]", mode === "after" ? (done.length ? "Every countdown the way it went out." : down ? "Nothing is lost. They show up here when the line is back." : "One moment.") : done.length ? `${NIGHT.length - ahead.length} behind him, ${ahead.length} to go.` : "Eleven of them come at half past or a quarter past.");
 }
 function yours() {
   const list = mine(), box = $(".yours"), t = showTime(); text("[data-yours-note]", list.length ? "Only this browser remembers them." : "");
@@ -137,4 +138,5 @@ function yours() {
     return el("li", {}, el("div", {}, el("b", { textContent: g.from ? `For ${g.who} in ${g.city}` : `For you, ${g.who}, in ${g.city}` }), el("p", { textContent: `${g.word ? `“${g.word}” ` : ""}${said ? "He has said it." : `He says it on ${localTime(m.at)}, your time.`}` })), el("div", { className: "do" }, el("a", { className: "link", href: `/m/${g.id}`, textContent: said ? "Listen" : "Open" }), copy, back));
   }));
 }
-frame(); news().then(frame); setInterval(() => document.hidden && !sound || frame(), 100); // his own clock is good enough to begin with, the server puts it right setInterval(yours, 60_000);
+frame(); news().then(frame); setInterval(() => document.hidden && !sound || frame(), 100); setInterval(yours, 60_000); // his own clock is good enough to begin with, the server puts it right
+catchUp();

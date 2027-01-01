@@ -24,8 +24,8 @@ export function player(button, { src, at = () => {}, from = 0, name = "", note }
       button.classList.remove("busy"); if (a !== it || it.paused) return; label(true); cancelAnimationFrame(raf); // stopped again before the first sound
       (function f() { if (!me.playing) return; at(a.currentTime, true); raf = requestAnimationFrame(f); })();
     },
-    /** Stops and keeps the place; `back` returns to the start. */
-    stop(back) { a?.pause(); if (a && (back || a.ended)) a.currentTime = 0; cancelAnimationFrame(raf); label(false); at(a?.currentTime ?? 0, false); if (current === me) current = null; },
+    /** Stops and keeps the place, until another one plays; `back` returns to the start. */
+    stop(back) { a?.pause(); if (a && (back || a.ended)) a.currentTime = 0; cancelAnimationFrame(raf); label(false); at(a?.currentTime ?? 0, false); if (back && current === me) current = null; },
     seek(t) { if (!me.playing) return me.play(t); a.currentTime = t; at(t, true); },
   };
   label(false); button.addEventListener("click", () => (me.playing ? me.stop() : me.play(a && a.currentTime > 0 && !a.ended ? 0 : from)));
