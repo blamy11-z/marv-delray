@@ -2,6 +2,7 @@
 import { full } from "./words.js";
 import { midnightOf } from "./midnights.js";
 import { BIG, find, home, load } from "./cities.js";
+import { showTime } from "./clock.js";
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const clockAt = (t) => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "");
@@ -10,6 +11,8 @@ export function yours(zone) {
   const c = clockAt(midnightOf(zone).at);
   return c === "12 AM" ? "midnight for you too" : `${c} your time`;
 }
+/** Midnight has been through that zone: there is nothing to wait for, he says a message right away. */
+const behind = (zone) => midnightOf(zone).at <= showTime();
 /** The same with the day: "Dec 31, 10 AM your time". */
 export const yoursWithDay = (zone) => `${new Date(midnightOf(zone).at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${clockAt(midnightOf(zone).at)} your time`;
 
@@ -43,20 +46,24 @@ function cityField(button, first, box, label) {
     if (scroll) li[on].scrollIntoView({ block: pop.dataset.fresh ? "center" : "nearest" }); delete pop.dataset.fresh;
   }
   async function list(q) {
-    const me = ++turn; let got = null;
+    const me = ++turn, big = BIG.filter((p) => plain(p.city).startsWith(plain(q.trim()))); let got = null;
+    if (q.trim()) fill(big, q, "Getting the list of cities."); // on a slow line the rows never answer an older question
     try { got = await find(q); } catch {}
     if (me !== turn || !pop) return;
+    fill(got ?? big, q, got ? "No city by that name on the list. Try the nearest big one, midnight comes at the same moment." : "The full list didn’t load. Open this again, or take a big city.");
+  }
+  function fill(found, q, none) {
     const ul = pop.querySelector("ul"), note = pop.querySelector("p");
-    rows = got ?? BIG.filter((p) => plain(p.city).startsWith(plain(q)));
+    rows = found;
     ul.replaceChildren(...rows.map((p, i) => {
-      const li = el("li", { id: `${key}-${i}`, role: "option" }, el("span", { title: p.where ? `${p.city}, ${p.where}` : p.city }, marked(p.city, q.trim()), p.where), el("small", { textContent: yours(p.zone) }));
+      const li = el("li", { id: `${key}-${i}`, role: "option" }, el("span", { title: p.where ? `${p.city}, ${p.where}` : p.city }, marked(p.city, q.trim()), p.where), el("small", { textContent: behind(p.zone) ? "" : yours(p.zone) }));
       if (p.city === field.value.city && p.zone === field.value.zone) li.className = "now";
       li.addEventListener("click", () => take(p));
       li.addEventListener("pointermove", () => on !== i && light(i, false));
       return li;
     }));
     ul.hidden = !rows.length; note.hidden = !!rows.length;
-    note.textContent = got ? "No city by that name on the list. Try the nearest big one, midnight comes at the same moment." : "The full list didn’t load. Open this again, or take a big city.";
+    note.textContent = none;
     if (rows.length) light(q ? 0 : Math.max(0, rows.findIndex((p) => p.city === field.value.city)));
   }
   function open() {
@@ -103,9 +110,9 @@ export const forget = (id) => put(mine().filter((x) => x.id !== id));
 export function form(onSay, start = {}) {
   const d = el("dialog", { className: "tell" }); d.setAttribute("aria-labelledby", "tell-h");
   d.innerHTML = `<form method="dialog" novalidate><h2 id="tell-h" class="sr">Give Marv a message</h2>
-    <p class="line">When midnight gets to <span class="keep"><button type="button" class="gap" data-city aria-haspopup="listbox" aria-expanded="false"></button>,</span> <span data-for>tell</span> <input class="gap" name="who" maxlength="24" autocomplete="off" placeholder="Dana" aria-label="Their first name"><span data-other> this from <input class="gap" name="from" maxlength="24" autocomplete="off" placeholder="Sam" aria-label="Your first name"> in <span class="keep"><button type="button" class="gap" data-from-city aria-haspopup="listbox" aria-expanded="false"></button>:</span></span><span data-me hidden>.</span></p>
+    <p class="line"><span data-when-to></span> <span class="keep"><button type="button" class="gap" data-city aria-haspopup="listbox" aria-expanded="false"></button><span data-stop></span></span> <span data-for>tell</span> <input class="gap" name="who" maxlength="24" autocomplete="off" placeholder="Dana" aria-label="Their first name"><span data-other> this from <input class="gap" name="from" maxlength="24" autocomplete="off" placeholder="Sam" aria-label="Your first name"> in <span class="keep"><button type="button" class="gap" data-from-city aria-haspopup="listbox" aria-expanded="false"></button>:</span></span><span data-me hidden>.</span></p>
     <label class="words-in" data-other><span class="sr">Your words</span><textarea name="word" rows="2" maxlength="120" placeholder="Sorry about the lamp. Call me when you’re up."></textarea><output aria-hidden="true">120</output></label>
-    <label class="off-air" data-other><input type="checkbox" name="quiet"> Keep it off the show, only the link plays it</label>
+    <label class="off-air"><input type="checkbox" name="quiet"> Keep it off the show, only the link plays it</label>
     <p class="note"></p><p class="say" role="status"></p>
     <div class="actions"><button class="btn btn-main" value="ok">Give it to Marv</button><button class="link" type="button" data-solo aria-pressed="false">It’s just for me</button><button class="link away" type="button" data-away>Not now</button></div></form>
     <div class="receipt" hidden><h2 tabindex="-1"></h2><p data-when></p><div class="copy-row"><input readonly aria-label="The link to send"><button class="btn" type="button" data-copy>Copy link</button></div><p data-send></p><div class="actions"><button class="btn btn-main" type="button" data-watch>Watch him sew it on</button><a class="link" data-open>Open the link</a></div></div>`;
@@ -122,11 +129,17 @@ export function form(onSay, start = {}) {
     if (old) { for (const k of typed) f[k].value = String(old[k] ?? "").slice(0, f[k].maxLength); f.quiet.checked = old.quiet === true; for (const [x, p] of [[city, old.city], [fromCity, old.fromCity]]) if (p?.city && midnightOf(p.zone)) x.set(p); }
   } catch {}
   const draft = () => { try { sessionStorage.setItem(DRAFT, JSON.stringify({ ...Object.fromEntries(typed.map((k) => [k, f[k].value])), quiet: f.quiet.checked, city: city.value, fromCity: fromCity.value })); } catch {} };
-  city.taken = fromCity.taken = draft;
-  const words = () => { note.textContent = me ? "He says your name at that midnight, and the recording is yours to keep." : f.quiet.checked ? "He records it for that midnight. Only somebody with the link can play it." : "He says it at that midnight, on the show if there’s room. The link you send plays it either way, and it stays."; };
+  city.taken = fromCity.taken = () => { draft(); words(); };
+  /** The sentence and the note under it. Before that midnight he holds on to the words, after it he says them right away. */
+  const words = () => {
+    const late = behind(city.value.zone);
+    $("[data-when-to]").textContent = late ? "It’s 2027 in" : "When midnight gets to"; $("[data-stop]").textContent = late ? "." : ",";
+    $("[data-for]").textContent = me ? (late ? "Say hello to" : "say hello to") : late ? "Tell" : "tell"; $(".off-air").hidden = me || late;
+    note.textContent = late ? (me ? "He says your name right away, and the recording is yours to keep." : "He says it right away. The recording stays at the link, and you can send it to them.") : me ? "He says your name at that midnight, and the recording is yours to keep." : f.quiet.checked ? "He records it for that midnight. Only somebody with the link can play it." : "He says it at that midnight, on the show if there’s room. The link you send plays it either way, and it stays.";
+  };
   function set(v) {
     me = v; solo.setAttribute("aria-pressed", v); solo.textContent = v ? "It’s for someone else" : "It’s just for me";
-    d.querySelectorAll("[data-other]").forEach((e) => (e.hidden = v)); $("[data-me]").hidden = !v; $("[data-for]").textContent = v ? "say hello to" : "tell"; say.textContent = ""; words();
+    d.querySelectorAll("[data-other]").forEach((e) => (e.hidden = v)); $("[data-me]").hidden = !v; say.textContent = ""; words();
   }
   const count = () => (left.textContent = 120 - f.word.value.length);
   words(); count(); f.addEventListener("input", draft); f.quiet.addEventListener("change", words); f.word.addEventListener("input", count);
@@ -162,7 +175,7 @@ export function form(onSay, start = {}) {
   $("[data-watch]").addEventListener("click", () => d.close());
   /** `to` is the city it starts with, `alone` is the form for one person. */
   function open({ to, alone } = {}) {
-    if (to) { city.set(to); draft(); } if (alone !== undefined) set(alone);
+    if (to) { city.set(to); draft(); } if (alone !== undefined) set(alone); else words();
     f.hidden = false; $(".receipt").hidden = true; say.textContent = "";
     if (!d.open) d.showModal();
     (!f.who.value ? f.who : !me && !f.from.value ? f.from : me ? f.who : f.word).focus();

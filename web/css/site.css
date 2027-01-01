@@ -47,12 +47,6 @@ input, textarea { font: inherit; color: inherit; }
 .top nav a { padding: 10px 0; transition: color 0.2s; }
 .top nav a[aria-current] { color: var(--ink); }
 .top > :last-child { justify-self: end; }
-@media (prefers-reduced-motion: no-preference) {
-  .mark { transition: transform 0.7s var(--ease); }
-  .mark circle { transition: transform 0.5s cubic-bezier(0.5, 0, 0.9, 0.6); }
-  .brand:hover .mark, .mark.turn { transform: rotate(90deg); }
-  .brand:hover .mark circle, .mark.turn circle { transform: translateX(7.4px); transition-delay: 0.4s; }
-}
 
 /* buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 0 23px; border-radius: 999px; border: 1px solid var(--line-strong); font-size: 16px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; transition: background 0.2s, border-color 0.2s, transform 0.14s var(--press); }

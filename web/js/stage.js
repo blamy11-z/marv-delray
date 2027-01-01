@@ -120,12 +120,12 @@ export function stage(first) {
   addEventListener("resize", () => requestAnimationFrame(() => { if (last) tag(j.kept.at(-1)); if (ends.length) clash(); }));
 
   // the first eleven seconds: the jacket sews itself together, a hand passes over it, Sam leaves a message in Tokyo, Dana hears it in Chicago
-  at(0, true); const mark = $(".mark");
+  at(0, true);
   if (j.still) deliver(SAMPLE);
   else setTimeout(() => {
     if (scene || h) return; const t0 = performance.now();
     (function f(t) { const p = (t - t0) / 900; if (p > 1) return; j.brush(120 + 760 * p, 200 + 620 * p, 95); requestAnimationFrame(f); })(t0);
-    deliver(SAMPLE); mark.classList.add("turn"); setTimeout(() => mark.classList.remove("turn"), 1500);
+    deliver(SAMPLE);
   }, 2000);
   return { deliver(g) { endButton.textContent = "See him by morning"; first.scrollIntoView({ block: "start" }); return deliver(g); }, truth(shows) { for (const s of shows) real.set(s.n, s.before); } };
 }
