@@ -9,12 +9,12 @@ export function player(button, { src, at = () => {}, from = 0, name = "", note }
   if (!button.innerHTML) button.innerHTML = PLAY;
   let a = null, raf = 0, kept = null;
   const sorry = (on) => { if (!note || on === !!kept) return; if (on) { kept = [...note.childNodes]; note.replaceChildren("The sound didn’t load. Press play again."); } else { note.replaceChildren(...kept); kept = null; } };
-  const lost = () => { button.classList.remove("busy"); me.stop(); a = null; sorry(true); };
+  const lost = () => { button.classList.remove("busy"); me.stop(true); a = null; sorry(true); };
   const label = (on) => { button.setAttribute("aria-pressed", on); button.setAttribute("aria-label", `${on ? "Stop" : "Play"} ${name}`.trim()); };
   const me = {
     get time() { return a?.currentTime ?? 0; }, get playing() { return !!a && !a.paused; },
     async play(t = from) {
-      if (current && current !== me) current.stop();
+      if (current && current !== me) current.stop(true);
       current = me; sorry(false);
       if (!a) { const made = (a = new Audio(src)); a.preload = "auto"; a.addEventListener("ended", () => me.stop()); a.addEventListener("error", () => { if (a === made) lost(); }); }
       const it = a;
@@ -24,7 +24,8 @@ export function player(button, { src, at = () => {}, from = 0, name = "", note }
       button.classList.remove("busy"); if (a !== it || it.paused) return; label(true); cancelAnimationFrame(raf); // stopped again before the first sound
       (function f() { if (!me.playing) return; at(a.currentTime, true); raf = requestAnimationFrame(f); })();
     },
-    stop() { a?.pause(); if (a?.ended) a.currentTime = 0; cancelAnimationFrame(raf); label(false); at(a?.currentTime ?? 0, false); if (current === me) current = null; },
+    /** Stops and keeps the place; `back` returns to the start. */
+    stop(back) { a?.pause(); if (a && (back || a.ended)) a.currentTime = 0; cancelAnimationFrame(raf); label(false); at(a?.currentTime ?? 0, false); if (current === me) current = null; },
     seek(t) { if (!me.playing) return me.play(t); a.currentTime = t; at(t, true); },
   };
   label(false); button.addEventListener("click", () => (me.playing ? me.stop() : me.play(a && a.currentTime > 0 && !a.ended ? 0 : from)));

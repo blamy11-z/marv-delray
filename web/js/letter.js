@@ -39,7 +39,7 @@ function ready() {
   text("[data-text]", g.text); text("[data-lead]"); $("[data-player]").hidden = false; lose(g.left ?? 0);
   text("[data-fine]", `Recorded with ${(g.left ?? 0).toLocaleString("en-US")} of 3,800 sequins left. The link keeps working.`);
   const time = $("[data-player] .mono"), mmss = (t) => `0:${String(Math.max(0, Math.round(t))).padStart(2, "0")}`; let draw = () => {}, was = 0; time.textContent = mmss(g.seconds);
-  const p = player($(".play"), { src: g.sound, name: "the message", note: $("[data-fine]"), at(t, on) { draw(on ? t : 0); time.textContent = mmss(on ? g.seconds - t : g.seconds); const v = loud(g.peaks, t); if (on && v > 0.16 && Math.abs(t - was) > 0.12) { was = t; j.talk(0.25 + v); } } });
+  const p = player($(".play"), { src: g.sound, name: "the message", note: $("[data-fine]"), at(t, on) { draw(t); time.textContent = mmss(g.seconds - t); const v = loud(g.peaks, t); if (on && v > 0.16 && Math.abs(t - was) > 0.12) { was = t; j.talk(0.25 + v); } } });
   draw = wave($("[data-player] .wave"), g.peaks, g.seconds, (t) => p.seek(t)); actions();
 }
 function waiting() {

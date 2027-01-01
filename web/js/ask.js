@@ -94,7 +94,7 @@ function cityField(button, first, box, label) {
 }
 
 async function post(g) {
-  const r = await fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g) }).catch(() => null);
+  const r = await fetch("/api/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(g), signal: AbortSignal.timeout?.(20_000) }).catch(() => null);
   const j = await r?.json().catch(() => null);
   if (!r?.ok || !j?.id) throw new Error(j?.say ?? "He can’t hear you right now. Your words are still here, try again in a minute.");
   return j;

@@ -7,9 +7,10 @@ export const showTime = () => clock.base + (performance.now() - clock.at) * cloc
 /** Real milliseconds until a moment of the show. */
 export const until = (at) => (at - showTime()) / clock.speed;
 export function learn({ now, speed = 1 }, took = 0) { clock.base = now + took / 2 * speed; clock.at = performance.now(); clock.speed = speed; clock.known = true; }
+/** Asks the server. A server that stays silent for 12 seconds is a broken line, not an endless wait. */
 export async function ask(url, init) {
-  const t = performance.now(), r = await fetch(url, init), j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.say ?? "He can’t be reached right now."), { status: r.status });
+  const t = performance.now(), r = await fetch(url, { signal: AbortSignal.timeout?.(12_000), ...init }), j = await r.json().catch(() => null);
+  if (!r.ok || !j) throw Object.assign(new Error(j?.say ?? "He can’t be reached right now."), { status: r.status });
   if (j.now) learn(j, performance.now() - t);
   return j;
 }

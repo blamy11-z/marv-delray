@@ -99,7 +99,7 @@ async function news() {
     if (state.shows.some((n) => !shows.has(n) && until(NIGHT[n - 1].at) <= 0)) for (const s of await ask("/api/shows")) shows.set(s.n, s);
     for (const m of NIGHT) if (state.shows.includes(m.n) && until(m.at) < 72_000 && until(m.at) > -240_000 && !full.has(m.n) && !(performance.now() < wait.get(m.n))) await ask(`/api/shows/${m.n}`).then((s) => { if (s.parts) full.set(m.n, s); else wait.set(m.n, performance.now() + s.wait + Math.random() * 3000); }, () => {}); // the next one, and the one that is still going on
     asked = 0; if (down) { down = false; fine(); lists(); }
-  } catch { if (++asked > 1 && !down) { down = true; fine(); lists(); } }
+  } catch (e) { if ((++asked > 1 || e.name === "TimeoutError") && !down) { down = true; fine(); lists(); } }
   const next = NIGHT.find((m) => until(m.at) > 0), ms = next ? until(next.at) : 1e9;
   const soon = next && wait.get(next.n) - performance.now(); // not every page asks in the same second
   const calm = soon > 0 ? Math.min(soon + 20, 5000) : ms < 80_000 ? 2000 : Math.min(15_000, Math.max(2000, ms - 75_000));
@@ -113,7 +113,7 @@ function row(s) {
   const m = NIGHT[s.n - 1], b = el("button", { className: "play", type: "button" }), bar = el("div", { className: "bar" }), line = el("p", { className: "quote-line", textContent: s.before }), extra = el("p", { className: "people" });
   if (s.people.length) s.people.forEach((g, i) => extra.append(i ? ", " : "For ", el("b", { textContent: g.who }), `${g.from ? ` from ${g.from}` : ""}${g.example ? " (example)" : ""}`)); if (s.more) extra.append(`${s.people.length ? " and " : ""}${s.more} more by link`); if (extra.childNodes.length) extra.append("."); if (s.spare) extra.append(`${extra.childNodes.length ? " " : ""}A spare line, written in advance.`);
   let parts = null;
-  player(b, { src: `/sound/${s.n}.mp3`, name: `midnight in ${s.city}`, note: line, at(t, on) { bar.style.transform = `scaleX(${on ? t / s.seconds : 0})`; parts ??= ask(`/api/shows/${s.n}`).then((d) => (parts = d.parts), () => setTimeout(() => (parts = null), 3000)); const p = on && Array.isArray(parts) && partAt({ parts }, t); const say = p ? p.text : s.before; if (line.textContent !== say) line.textContent = say; } });
+  player(b, { src: `/sound/${s.n}.mp3`, name: `midnight in ${s.city}`, note: line, at(t, on) { bar.style.transform = `scaleX(${t / s.seconds})`; parts ??= ask(`/api/shows/${s.n}`).then((d) => (parts = d.parts), () => setTimeout(() => (parts = null), 3000)); const p = on && Array.isArray(parts) && partAt({ parts }, t); const say = p ? p.text : s.before; if (line.textContent !== say) line.textContent = say; } });
   b.addEventListener("click", () => { if (sound) { sound = false; air.pause(); buttons(); } });
   const li = el("li", {}, b, el("div", {}, el("h3", { textContent: s.city }), el("small", { textContent: localTime(m.at) })), el("div", { className: "what" }, line, extra.childNodes.length ? extra : null), el("p", { className: "num", textContent: s.left ? `${nf(s.left)} sequins` : "No sequins" }), bar);
   rows.set(s.n, li); return li;
@@ -137,4 +137,4 @@ function yours() {
     return el("li", {}, el("div", {}, el("b", { textContent: g.from ? `For ${g.who} in ${g.city}` : `For you, ${g.who}, in ${g.city}` }), el("p", { textContent: `${g.word ? `“${g.word}” ` : ""}${said ? "He has said it." : `He says it on ${localTime(m.at)}, your time.`}` })), el("div", { className: "do" }, el("a", { className: "link", href: `/m/${g.id}`, textContent: said ? "Listen" : "Open" }), copy, back));
   }));
 }
-await news(); frame(); setInterval(() => document.hidden && !sound || frame(), 100); setInterval(yours, 60_000);
+frame(); news().then(frame); setInterval(() => document.hidden && !sound || frame(), 100); // his own clock is good enough to begin with, the server puts it right setInterval(yours, 60_000);

@@ -32,7 +32,7 @@ near($(".ages"), async () => {
     const j = stand(jacket, { mic: false, calm: true, high: 34, spread: 380, guests: GUESTS, label: `The jacket at hour ${a.h}, ${a.left} sequins left` });
     j.set(SEQUINS - a.left, true); j.redraw();
     let was = 0;
-    player(b, { src: a.sound, name: `his voice at hour ${a.h}`, note: b.parentElement.querySelector("p"), at(t, on) { bar.style.width = on ? `${t / a.seconds * 100}%` : 0; if (!on) return; j.wake(900); const v = loud(a.peaks, t); if (v > 0.16 && t - was > 0.12) { was = t; j.talk(0.25 + v); } if (t < was) was = 0; } });
+    player(b, { src: a.sound, name: `his voice at hour ${a.h}`, note: b.parentElement.querySelector("p"), at(t, on) { bar.style.width = `${t / a.seconds * 100}%`; if (!on) return; j.wake(900); const v = loud(a.peaks, t); if (v > 0.16 && t - was > 0.12) { was = t; j.talk(0.25 + v); } if (t < was) was = 0; } });
   }
 });
 
@@ -55,14 +55,14 @@ near($("#messages"), async () => {
   const mmss = (t) => `0:${String(Math.max(0, Math.round(t))).padStart(2, "0")}`;
   time.textContent = mmss(g.seconds);
   let draw = () => {};
-  dana = player(b, { src: g.sound, name: "Dana’s message", note: box.querySelector(".answer p:last-child"), at(t, sounds) { auto = false; draw(sounds ? t : 0); time.textContent = mmss(sounds ? g.seconds - t : g.seconds); } });
+  dana = player(b, { src: g.sound, name: "Dana’s message", note: box.querySelector(".answer p:last-child"), at(t) { auto = false; draw(t); time.textContent = mmss(g.seconds - t); } });
   draw = wave(canvas, g.peaks, g.seconds, (t) => dana.seek(t));
   function go(i) {
-    clearTimeout(timer); clearInterval(tick); clearInterval(typing); if (on === 2 && i !== 2 && dana.playing) dana.stop(); on = i;
+    clearTimeout(timer); clearInterval(tick); clearInterval(typing); if (on === 2 && i !== 2) dana.stop(true); on = i;
     scenes.forEach((s, k) => { s[2].classList.toggle("on", k === i); s[2].inert = k !== i; buttons[k].setAttribute("aria-pressed", k === i); buttons[k].classList.remove("run"); buttons[k].style.setProperty("--t", `${s[3]}ms`); });
     if (i === 0) { const w = g.word; let n = still ? w.length : 0; typed.textContent = w.slice(0, n); link.classList.toggle("on", still); if (!still) typing = setInterval(() => { typed.textContent = w.slice(0, ++n); if (n >= w.length) { clearInterval(typing); link.classList.add("on"); } }, 62); }
     if (i === 1) { let s = 7 * 3600 + 12 * 60 + 44; const put = () => [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].forEach((v, k) => (left[k].textContent = String(v).padStart(k ? 2 : 1, "0"))); put(); if (!still) tick = setInterval(() => { s--; put(); }, 1000); }
-    if (i === 2) requestAnimationFrame(() => draw(0));
+    if (i === 2) requestAnimationFrame(() => draw());
     if (auto) { void buttons[i].offsetWidth; buttons[i].classList.add("run"); timer = setTimeout(() => (i < 2 ? go(i + 1) : ((auto = false), buttons[2].classList.remove("run"))), scenes[i][3]); }
   }
   go(0); clearTimeout(timer); // the story starts when it is really on the screen
@@ -82,7 +82,7 @@ near($(".log"), async () => {
   const canvas = el("canvas", { className: "wave" }), b = el("button", { className: "play", type: "button" }), time = el("span", { className: "mono" }), note = p(), cell = el("div", {}, p(q(d.after)), el("div", { className: "player" }, b, canvas, time), note);
   row("0:00", "Midnight", cell, "air");
   const mmss = (t) => `0:${String(Math.max(0, Math.round(t))).padStart(2, "0")}`; time.textContent = mmss(d.seconds); let draw = () => {};
-  const a = player(b, { src: d.sound, name: `midnight in ${d.city}`, note, at(t, on) { draw(on ? t : 0); time.textContent = mmss(on ? d.seconds - t : d.seconds); } });
+  const a = player(b, { src: d.sound, name: `midnight in ${d.city}`, note, at(t) { draw(t); time.textContent = mmss(d.seconds - t); } });
   draw = wave(canvas, d.peaks, d.seconds, (t) => a.seek(t));
 });
 
