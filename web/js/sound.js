@@ -21,11 +21,11 @@ export function player(button, { src, at = () => {}, from = 0, name = "", note }
       if (t || a.ended) a.currentTime = t;
       button.classList.add("busy");
       try { await a.play(); } catch (e) { if (a !== it) return; if (e.name !== "AbortError") return lost(); button.classList.remove("busy"); return me.stop(); }
-      button.classList.remove("busy"); label(true); cancelAnimationFrame(raf);
+      button.classList.remove("busy"); if (a !== it || it.paused) return; label(true); cancelAnimationFrame(raf); // stopped again before the first sound
       (function f() { if (!me.playing) return; at(a.currentTime, true); raf = requestAnimationFrame(f); })();
     },
     stop() { a?.pause(); if (a?.ended) a.currentTime = 0; cancelAnimationFrame(raf); label(false); at(a?.currentTime ?? 0, false); if (current === me) current = null; },
-    seek(t) { if (!a) return me.play(t); a.currentTime = t; at(t, me.playing); },
+    seek(t) { if (!me.playing) return me.play(t); a.currentTime = t; at(t, true); },
   };
   label(false); button.addEventListener("click", () => (me.playing ? me.stop() : me.play(a && a.currentTime > 0 && !a.ended ? 0 : from)));
   return me;
