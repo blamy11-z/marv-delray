@@ -54,7 +54,8 @@ npm test        # with a fake voice and a fake writer, no keys needed
 On a laptop there is no gateway, so the same code takes `DEEPGRAM_API_KEY` and `GEMINI_API_KEY` from the environment:
 
 ```sh
-MARV_START=2026-12-26T15:00:00Z MARV_SPEED=52 npm start   # the whole night in half an hour
+# the whole night again in half an hour, the first midnight a minute from now
+MARV_START=$(node -p "new Date(Date.now() + 60000).toISOString()") MARV_SPEED=52 npm start
 ```
 
 On a Sprite, after adding the Deepgram, Gemini and Box connectors in the Fly.io dashboard:
@@ -79,7 +80,7 @@ data/examples.json    thirteen messages we wrote, marked as examples on the site
 
 ## Limits
 
-Thirteen of the messages are examples that we wrote ourselves (`data/examples.json`). Wherever one of them shows up, it says "example". He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back at any time: its recording goes, and it is cut out of the show. Whoever heard it by then has heard it.
+Thirteen of the messages are examples that we wrote ourselves (`data/examples.json`), and the app marks each of them "example". The front page tells its story with one of them, from Sam to Dana: the two are made up, the recording is real. He talks and he reads, he does not listen. English only. A link can be opened by anybody who has it. A message can be taken back at any time: its recording goes, and it is cut out of the show. Whoever heard it by then has heard it.
 
 ## Sources
 
