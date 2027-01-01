@@ -119,7 +119,7 @@ export function form(onSay, start = {}) {
   document.body.append(d);
   const $ = (q) => d.querySelector(q), f = $("form"), say = $(".say"), solo = $("[data-solo]"), send = f.querySelector("[value=ok]"), note = $(".note"), left = $("output");
   const city = cityField($("[data-city]"), start.city ?? BIG[10], d, "Their city"), fromCity = cityField($("[data-from-city]"), start.fromCity ?? home(), d, "Your city");
-  let me = false, got = null, busy = false;
+  let me = false, got = null, busy = false, asked = "";
   if (start.who) f.who.value = start.who;
   if (start.from) f.from.value = start.from;
   // what was typed survives a reload, in this tab only
@@ -142,13 +142,13 @@ export function form(onSay, start = {}) {
     d.querySelectorAll("[data-other]").forEach((e) => (e.hidden = v)); $("[data-me]").hidden = !v; say.textContent = ""; words();
   }
   const count = () => (left.textContent = 120 - f.word.value.length);
-  words(); count(); f.addEventListener("input", draft); f.quiet.addEventListener("change", words); f.word.addEventListener("input", count);
+  words(); count(); f.addEventListener("input", (e) => { draft(); if (e.target.name === asked && e.target.value.trim()) asked = say.textContent = ""; }); f.quiet.addEventListener("change", words); f.word.addEventListener("input", count);
   f.word.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(send); } });
   solo.addEventListener("click", () => { set(!me); f.who.focus(); });
   $("[data-away]").addEventListener("click", () => d.close());
   f.addEventListener("submit", async (e) => {
     e.preventDefault(); if (busy) return;
-    const v = (k) => f[k].value.replace(/\s+/g, " ").trim(), stop = (k, t) => { say.textContent = t; f[k].focus(); };
+    const v = (k) => f[k].value.replace(/\s+/g, " ").trim(), stop = (k, t) => { asked = k; say.textContent = t; f[k].focus(); };
     if (!v("who")) return stop("who", me ? "What’s your name? He needs something to say." : "Who is it for? He needs a name to say.");
     if (!me && !v("from")) return stop("from", "Who is it from? They’ll want to know.");
     const to = city.value, at = fromCity.value, g = { who: v("who"), city: to.city, zone: to.zone, from: me ? "" : v("from"), fromCity: me ? "" : at.city, fromZone: me ? "" : at.zone, word: me ? "" : v("word"), quiet: !me && f.quiet.checked };

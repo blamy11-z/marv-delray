@@ -31,7 +31,7 @@ From December 31, 10:00 UTC to January 1, 12:00 UTC, counted from the logs on th
 
 - **38 of 38 midnights went out.** Every one was finished more than a minute before its zero, and all 38 copies are in Box.
 - **He wrote 62 drafts and code refused 26.** 19 cities passed on the first draft. A little over half of the complaints were about copying the idea we gave him, the rest about a number or a city that was not in his notes, or about repeating himself.
-- **Sydney got spare lines.** Three drafts were refused there, so he read what we had written in advance. The archive says so.
+- **Sydney got spare lines.** Three drafts were refused there, so he read what we had written in advance. The archive says so. New York had three refusals too, but one was only for its diary line: he said that greeting, and the diary line there is ours.
 - **Eight times the first call to Gemini failed,** seconds after the Sprite woke up. He waited, tried again, and nobody heard it. That is what the ten minutes are for.
 
 ## Where the Sprite comes in
